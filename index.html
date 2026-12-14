@@ -794,9 +794,31 @@ function compute(){
     const ch=(pcrNow-pcrPrevV)/pcrPrevV;
     v3 = ch<-0.05?1:(ch>0.05?-1:0);                    // 仓口径缺失时退回量口径
   }
-  const votes=[{k:'① 宽度（涨家占比＋TRIN）',v:v1,na:extreme},
-               {k:'② 量比（沪深300 / 20日均量）',v:v2},
-               {k:'③ 期权 PCR 变化（'+(state.pcrMode==='vol'?'量':'仓')+'口径）',v:v3,na:(state.pcrMode!=='vol' && pcrOiNow!==null && pcrOiChg===null)}];
+  /* 三票中性时含义不同，标签必须分开写，否则都叫「弃权」看不出一票为什么不计 */
+  const volMid = k => {
+    if(k==='①'){
+      if(extreme) return {t:'失效', s:'全涨或全跌，宽度没有区分度'};
+      const upB = b.upRatio>=0.55, dnB = b.upRatio<=0.45, trinB = b.trin<=1.0, trinS = b.trin>=1.15;
+      const s = `涨家 ${num(b.upRatio*100,0)}% · TRIN ${num(b.trin,2)}`;
+      if((upB && !trinB) || (dnB && !trinS)) return {t:'未同向', s: s+'，两个方向打架'};
+      return {t:'都在中性带', s};
+    }
+    if(k==='②'){
+      return liangbi===null ? {t:'无数据', s:'K 线不足 22 根'}
+                            : {t:'未达阈值', s:`${num(liangbi,2)} 落在 0.85–1.0 之间`};
+    }
+    if(state.pcrMode==='vol'){
+      const ch = (pcrNow!==null && pcrPrevV) ? (pcrNow-pcrPrevV)/pcrPrevV*100 : null;
+      return ch===null ? {t:'缺前值', s:'没有上一交易日 PCR'}
+                       : {t:'无变化', s:`较昨 ${(ch>0?'+':'')+ch.toFixed(1)}%，阈值 ±5%`};
+    }
+    return pcrOiChg===null ? {t:'缺前值', s:'没有上一交易日 PCR'}
+                           : {t:'无变化', s:`较昨 ${(pcrOiChg>0?'+':'')+pcrOiChg.toFixed(1)}%，阈值 ±3%`};
+  };
+  const votes=[{k:'① 宽度（涨家占比＋TRIN）',v:v1,na:extreme,mid:volMid('①')},
+               {k:'② 量比（沪深300 / 20日均量）',v:v2,mid:volMid('②'),
+                desc:'这一票只看量能强弱（≥1.0 放量偏多、≤0.85 缩量偏空），不看涨跌方向；量价配不配合看下一行，两者结论可以相反。'},
+               {k:'③ 期权 PCR 变化（'+(state.pcrMode==='vol'?'量':'仓')+'口径）',v:v3,mid:volMid('③')}];
   const upV = votes.filter(x=>x.v===1).length, dnV = votes.filter(x=>x.v===-1).length;
   const avail = votes.filter(x=>x.v!==0 || (x.k.startsWith('③') && pcrNow!==null));
   let volState, volTxt;
@@ -910,10 +932,14 @@ function renderVol(R){
     <div class="val" style="font-size:13px">${lbTxt(LB.v)} <span style="color:var(--dim)">/</span> ${lbTxt(LB.v5)}　<span class="tag ${LB.v===null?'x':(LB.cls||'x')}">${LB.v===null?'无数据':(LB.tag||'量价中性')}</span></div>
     ${spark((state.snap.spark||{}).lb,'#5b9df9',{ref:1,fmt:v=>v.toFixed(2),to:state.snap.tradeDate||''})}
     <div class="note">量比＝当日成交量 ÷ 前 20 个交易日均量：≥1 放量、≤0.85 缩量；后面那列是 5 日口径，短钱进出更快显形，两个口径打架说明资金在换手而不是趋势推进。今日沪深300 ${LB.pct===null||LB.pct===undefined?'—':pctTxt(LB.pct)}，20 日均量 ${lbTxt(LB.ma20vol)} 亿股。全 A 量比 ${lbTxt(LB.allA)}（全市场成交额 ${LB.allAmt===null||LB.allAmt===undefined?'—':num(LB.allAmt,0)+' 亿'} / 前 20 日均额 ${lbTxt(LB.allMa,0)} 亿）${LB.allAgree===null?'':'，与沪深300 '+(LB.allAgree?'同向':'背离')}。曲线蓝线为沪深300 近 20 日量比，橙色虚线是 1.0 的基准——越过基准且股价同向，才算「涨得实」。</div></div>`;
+  const midVal = v => { const m = v.mid || {t:'中性', s:''};
+    return `<span class="tag x" title="${m.s}">${m.t}</span>`; };
+  const midNote = v => { const m = v.mid || {t:'中性', s:''};
+    return m.s ? `<div class="note" style="color:var(--dim2)">${m.s}</div>` : ''; };
   $('#volRows').innerHTML = R.vol.votes.map(v=>`
     <div class="row"><div class="lb">${v.k}</div>
-      <div class="val">${v.na?'<span class="tag x">失效</span>':(v.v===1?'<span class="tag b">多</span>':(v.v===-1?'<span class="tag s">空</span>':'<span class="tag x">弃权/中</span>'))}</div>
-      ${v.na?'<div class="note">今日全涨或全跌，该指标没有区分度，按失效处理不计票。</div>':''}
+      <div class="val">${v.na?'<span class="tag x">失效</span>':(v.v===1?'<span class="tag b">多</span>':(v.v===-1?'<span class="tag s">空</span>':midVal(v)))}</div>
+      ${v.na?'<div class="note">今日全涨或全跌，该指标没有区分度，按失效处理不计票。</div>':(v.v===0?midNote(v):(v.desc?'<div class="note">'+v.desc+'</div>':''))}
     </div>` + (v.k.indexOf('②')===0 ? lbRow : '')).join('') + pcrIn +
     `<div class="row"><div class="lb">投票结果</div><div class="val" style="font-size:13px">多 ${R.vol.upV} · 空 ${R.vol.dnV}</div>
       <div class="note">规则：≥2 票看多且 0 票反对 → 波动层看多；≥2 票看空 → 看空；其余中性。</div></div>` +
