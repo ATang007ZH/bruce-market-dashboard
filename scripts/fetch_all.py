@@ -199,8 +199,9 @@ TD = out["tradeDate"]
 
 
 def _intraday_factor():
-    """盘中跑时把没走完的当日成交额折算成全天口径（240 分钟）；收盘后返回 1"""
-    now = datetime.datetime.now()
+    """盘中跑时把没走完的当日成交额折算成全天口径（240 分钟）；收盘后返回 1。
+    注意必须用北京时间：GitHub Runner 是 UTC，用本机时间会把 20:34 当成 12:34 午休，系数错成 2 倍。"""
+    now = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=8)
     if now.date().isoformat() != TD:
         return 1.0
     t = now.hour * 60 + now.minute
