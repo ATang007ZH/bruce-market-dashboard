@@ -189,39 +189,96 @@ if not indices:
         print("指数一个都没取到且无历史可沿用，放弃写入", file=sys.stderr)
         sys.exit(1)
 
-# 量比：同一条 K 线序列内自比（今日 / 前 20 日均），避免实时字段与历史口径不一致
-for it in indices:
-    sym = next((s for s, c, _n in IDX if c == it["code"]), None)
-    kl = []
-    if sym:
-        kl = safe("kline10/" + sym, lambda sym=sym: tencent_kline(sym, 60), []) or []
-        if not kl:
-            kl = safe("klinesina/" + sym, lambda sym=sym: sina_kline(sym, 60), []) or []
-    if not kl:
-        kl = safe("klineem/" + it["code"],
-                  lambda c=it["code"]: em_kline(("0." if c in ("399006", "899050") else "1.") + c, 60),
-                  []) or []
-    key = "amt" if kl and "amt" in kl[0] else ("vol" if kl and "vol" in kl[0] else None)
-    if len(kl) > 21 and key:
-        base = [x[key] for x in kl[-21:-1] if x.get(key)]
-        ma = sum(base) / len(base) if base else 0
-        today = kl[-1].get(key) or 0
-        it["ma20amt"] = round(ma / 1e8, 1) if key == "amt" else None
-        it["liangbi"] = round(today / ma, 2) if ma and today else None
-        it["hist"] = kl[-40:]
-    else:
-        it.setdefault("ma20amt", None)
-        it.setdefault("liangbi", None)
-        it["hist"] = []
-
-out["indices"] = indices
-
-# ---------- 2. 交易日 ----------
+# ---------- 2. 交易日（先定，量比要拿它校验 K 线是否已更新到当天） ----------
 kl300 = safe("kline300", lambda: em_kline("1.000300", 3), []) or \
         safe("kline300t", lambda: tencent_kline("sh000300", 3), []) or \
         safe("kline300s", lambda: sina_kline("sh000300", 3), [])
 out["tradeDate"] = (kl300[-1]["d"] if kl300 else
                     PREV.get("tradeDate") or datetime.date.today().isoformat())
+TD = out["tradeDate"]
+
+
+def _intraday_factor():
+    """盘中跑时把没走完的当日成交额折算成全天口径（240 分钟）；收盘后返回 1"""
+    now = datetime.datetime.now()
+    if now.date().isoformat() != TD:
+        return 1.0
+    t = now.hour * 60 + now.minute
+    if t < 570:                     # 9:30 前，当日还没量
+        return 1.0
+    if t <= 690:
+        m = t - 570                 # 9:30–11:30
+    elif t < 780:
+        m = 120                     # 午休
+    elif t <= 900:
+        m = 120 + (t - 780)         # 13:00–15:00
+    else:
+        return 1.0
+    return min(240.0 / max(m, 1), 4.0)
+
+
+def kline_for(sym, code, need=60):
+    """腾讯 → 新浪 → 东财，取第一条**够长**的序列。
+    腾讯对北证50 等品种只返回 1 根 K 线，旧逻辑判 `if not kl` 会把它当成成功，
+    导致该指数量比长期为空——这里必须校验长度。"""
+    for nm, fn in (
+        ("tx", lambda: tencent_kline(sym, need)),
+        ("sina", lambda: sina_kline(sym, need)),
+        ("em", lambda: em_kline(("0." if code in ("399006", "899050") else "1.") + code, need)),
+    ):
+        kl = safe("kl-" + nm + "/" + sym, fn, []) or []
+        if len(kl) >= 22:
+            if nm == "tx":          # 腾讯成交量单位是「手」，统一成股
+                for x in kl:
+                    x["vol"] = x.get("vol", 0) * 100
+            return kl, nm
+    return [], None
+
+
+def liangbi_of(kl, td, factor=1.0):
+    """今日量 / 前 20 日均量、前 5 日均量；顺带给出近 20 日量比序列与 20 日均额（亿元）"""
+    key = "amt" if kl and "amt" in kl[0] else ("vol" if kl and "vol" in kl[0] else None)
+    if not key or len(kl) < 22:
+        return {}
+    vals = [x.get(key) or 0.0 for x in kl]
+    dates = [x.get("d") for x in kl]
+    i = len(kl) - 1
+    if dates[i] != td and td in dates:          # 序列末根不是当天就回退到当天位置
+        i = dates.index(td)
+    if i < 20:
+        return {}
+    b20 = sum(vals[i - 20:i]) / 20.0
+    b5 = sum(vals[i - 5:i]) / 5.0
+    # 只有 amt 口径才给「20 日均额」；指数成交量×点位不等于成交额，不能瞎折算
+    a20 = sum(vals[i - 20:i]) / 20.0 if key == "amt" else None
+    if not b20 or not b5:
+        return {}
+    today = vals[i] * (factor if dates[i] == td else 1.0)
+    ser = [round(vals[j] / (sum(vals[j - 20:j]) / 20.0), 2)
+           for j in range(max(20, i - 19), i + 1) if sum(vals[j - 20:j])]
+    return {"key": key, "liangbi": round(today / b20, 2),
+            "liangbi5": round(today / b5, 2),
+            "ma20amt": round(a20 / 1e8, 1) if a20 else None,
+            "ma20vol": round(b20 / 1e8, 2), "ser": ser}
+
+
+# ---------- 3. 量比（同一条序列自比，避免实时与历史口径打架） ----------
+FACTOR = _intraday_factor()
+for it in indices:
+    sym = next((s for s, c, _n in IDX if c == it["code"]), None)
+    kl, src = (kline_for(sym, it["code"]) if sym else ([], None))
+    lb = liangbi_of(kl, TD, FACTOR)
+    it["unit"] = lb.get("key")                      # amt=成交额口径，vol=成交量折算
+    it["ma20amt"] = lb.get("ma20amt")               # 20 日均额（亿元）
+    it["liangbi"] = lb.get("liangbi")               # 对 20 日均
+    it["liangbi5"] = lb.get("liangbi5")             # 对 5 日均（更灵敏）
+    it["ma20vol"] = lb.get("ma20vol")               # 20 日均量（亿股）
+    it["lbsrc"] = src
+    it["hist"] = kl[-40:] if kl else []
+    if lb.get("ser"):
+        it["lbSer"] = lb["ser"]
+
+out["indices"] = indices
 
 # ---------- 3. 全市场宽度 ----------
 FS = "m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23"
@@ -350,6 +407,36 @@ if not br:
     stale.append("breadth")
     print("  宽度失败，沿用上一份（可能为空）", file=sys.stderr)
 out["breadth"] = br
+
+# 全 A 量比：当日全市场成交额 / 前 20 个交易日全市场成交额均值（从历史快照取，落在 breadth 里）
+def breadth_liangbi(cur_amt):
+    vals = []
+    for f in sorted(glob.glob(os.path.join(HIST, "*.json"))):
+        d = os.path.basename(f)[:-5]
+        if d >= TD:                     # 不含当日，只做基数
+            continue
+        try:
+            with open(f, encoding="utf-8") as fh:
+                x = json.load(fh)
+        except Exception:
+            continue
+        a = (x.get("breadth") or {}).get("amtAll")
+        if isinstance(a, (int, float)) and a > 0:
+            vals.append(a)
+    vals = vals[-20:]
+    if len(vals) < 10 or not isinstance(cur_amt, (int, float)) or cur_amt <= 0:
+        return {}
+    ma = sum(vals) / len(vals)
+    return {"amtMa20": round(ma, 1),
+            "liangbi": round(cur_amt / ma, 2),
+            "lbn": len(vals)}
+
+
+if out.get("breadth"):
+    amt_now = out["breadth"].get("amtAll")
+    if isinstance(amt_now, (int, float)) and FACTOR != 1.0:
+        out["breadth"]["amtAll"] = round(amt_now * FACTOR, 1)
+    out["breadth"].update(breadth_liangbi(out["breadth"].get("amtAll")))
 
 # ---------- 4. 股指期货 IF 主力 ----------
 def fetch_if():
@@ -624,12 +711,16 @@ out["spark"] = {
     "bond": [x["c"] for x in ((out.get("bond") or {}).get("hist") or [])][-20:],
     "cnh": [x["c"] for x in ((out.get("usdcnh") or {}).get("hist") or [])][-20:],
     "gc": [x["c"] for x in ((out.get("gc007") or {}).get("hist") or [])][-20:],
+    # 沪深300 量比曲线（近 20 日，含当日）
+    "lb": ([x for x in (out["indices"][1].get("lbSer") or [])][-20:]
+           if len(out["indices"]) > 1 else []),
 }
-for k in ("hs300", "bond", "cnh", "gc"):
+for k in ("hs300", "bond", "cnh", "gc", "lb"):
     if not out["spark"][k]:
         out["spark"][k] = pspark.get(k) or []
 for it in out["indices"]:
     it.pop("hist", None)
+    it.pop("lbSer", None)
 if out.get("bond"):
     out["bond"].pop("hist", None)
 if out.get("usdcnh"):

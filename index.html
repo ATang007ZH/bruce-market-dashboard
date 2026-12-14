@@ -214,7 +214,7 @@ select option{background:#141c28;color:#dce6f5}
       <div class="lights" id="lights"></div>
       <div class="two">
         <div class="kv"><div class="k">全市场成交额（亿元）</div><div class="v" id="kAmt">--</div></div>
-        <div class="kv"><div class="k">量比（沪深300 / 20日均额）</div><div class="v" id="kLb">--</div></div>
+        <div class="kv"><div class="k">量比（沪深300 · 20日 / 5日）</div><div class="v" id="kLb">--</div></div>
       </div>
       <div>
         <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--dim2);margin-bottom:2px">
@@ -297,136 +297,166 @@ select option{background:#141c28;color:#dce6f5}
 <script>
 /* ============ 1. 快照数据（构建时抓取） ============ */
 const SNAPSHOT = {
- "ts": "2026-12-11 19:47:58",
+ "ts": "2026-12-14 20:24:18",
+ "tradeDate": "2026-12-14",
  "indices": [
   {
    "code": "000001",
    "name": "上证指数",
-   "price": 3629.1,
-   "pct": -0.65,
-   "amt": 8518.8,
+   "price": 3632.59,
+   "pct": 0.1,
+   "amt": 7144.3,
+   "unit": "vol",
    "ma20amt": null,
-   "liangbi": 1.14
+   "liangbi": 1.05,
+   "liangbi5": 1.09,
+   "ma20vol": 492.3,
+   "lbsrc": "tx"
   },
   {
    "code": "000300",
    "name": "沪深300",
-   "price": 3989.75,
-   "pct": -0.68,
-   "amt": 4699.1,
+   "price": 3998.25,
+   "pct": 0.21,
+   "amt": 4046.4,
+   "unit": "vol",
    "ma20amt": null,
-   "liangbi": 1.2
+   "liangbi": 0.97,
+   "liangbi5": 1.02,
+   "ma20vol": 192.21,
+   "lbsrc": "tx"
   },
   {
    "code": "000852",
    "name": "中证1000",
-   "price": 6135.91,
-   "pct": -0.84,
-   "amt": 3144.6,
+   "price": 6173.74,
+   "pct": 0.62,
+   "amt": 2819.6,
+   "unit": "vol",
    "ma20amt": null,
-   "liangbi": 1.09
+   "liangbi": 0.99,
+   "liangbi5": 0.99,
+   "ma20vol": 208.73,
+   "lbsrc": "tx"
   },
   {
    "code": "399006",
    "name": "创业板指",
-   "price": 2316.96,
-   "pct": -0.96,
-   "amt": 3880.3,
+   "price": 2322.64,
+   "pct": 0.25,
+   "amt": 3330.9,
+   "unit": "vol",
    "ma20amt": null,
-   "liangbi": 0.94
+   "liangbi": 0.87,
+   "liangbi5": 0.97,
+   "ma20vol": 176.33,
+   "lbsrc": "tx"
   },
   {
    "code": "000688",
    "name": "科创50",
-   "price": 1347.97,
-   "pct": -2.82,
-   "amt": 1348.8,
+   "price": 1333.12,
+   "pct": -1.1,
+   "amt": 998.2,
+   "unit": "vol",
    "ma20amt": null,
-   "liangbi": 1.57
+   "liangbi": 1.29,
+   "liangbi5": 1.21,
+   "ma20vol": 11.11,
+   "lbsrc": "tx"
   },
   {
    "code": "000016",
    "name": "上证50",
-   "price": 2799.54,
-   "pct": -0.83,
-   "amt": 1404.0,
+   "price": 2795.67,
+   "pct": -0.14,
+   "amt": 1123.7,
+   "unit": "vol",
    "ma20amt": null,
-   "liangbi": 1.21
+   "liangbi": 0.85,
+   "liangbi5": 0.88,
+   "ma20vol": 49.42,
+   "lbsrc": "tx"
   },
   {
    "code": "899050",
    "name": "北证50",
-   "price": 810.76,
-   "pct": -1.58,
-   "amt": 106.3,
+   "price": 820.63,
+   "pct": 1.22,
+   "amt": 95.9,
+   "unit": "vol",
    "ma20amt": null,
-   "liangbi": null
+   "liangbi": 0.78,
+   "liangbi5": 0.92,
+   "ma20vol": 6.96,
+   "lbsrc": "sina"
   }
  ],
- "tradeDate": "2026-12-11",
  "breadth": {
-  "total": 5223,
-  "up": 2836,
-  "down": 2220,
-  "flat": 167,
-  "upRatio": 0.543,
-  "upAmt": 6336.7,
-  "downAmt": 10527.7,
-  "upAmtRatio": 0.3701,
-  "amtAll": 17122.2,
-  "trin": 2.122,
+  "total": 5222,
+  "up": 3450,
+  "down": 1613,
+  "flat": 159,
+  "upRatio": 0.6607,
+  "upAmt": 8865.4,
+  "downAmt": 5839.6,
+  "upAmtRatio": 0.5956,
+  "amtAll": 14883.6,
+  "trin": 1.409,
   "zt": 68,
-  "dt": 16
+  "dt": 18,
+  "amtMa20": 16254.2,
+  "liangbi": 0.92,
+  "lbn": 20
  },
  "if": {
-  "open": 3966.0,
-  "high": 3991.6,
-  "low": 3931.2,
-  "last": 3981.4,
-  "time": "2026-12-11 15:00:00",
-  "basis": -8.35,
-  "basisPct": -0.209
+  "open": 3995.0,
+  "high": 4020.8,
+  "low": 3975.8,
+  "last": 3989.8,
+  "time": "2026-12-14 15:00:00",
+  "basis": -8.45,
+  "basisPct": -0.211
  },
  "usdcnh": {
-  "value": 6.6697,
-  "chg20": 0.08
+  "value": 6.6767,
+  "chg20": 0.15
  },
  "bond": {
-  "level": 233.47,
-  "chg20": 0.53
+  "level": 233.62,
+  "chg20": 0.711
  },
- "hs300pe": 13.39,
+ "hs300pe": 13.27,
  "gc007": {
-  "value": 1.28,
+  "value": 1.29,
   "time": "15:30:00 00"
  },
  "yields": {
-  "date": "2026-12-11",
-  "cn10y": 1.5173,
-  "us10y": 4.93,
-  "usDate": "2026-12-10",
-  "spreadBp": -341.3
+  "date": "2026-12-14",
+  "cn10y": 1.5077,
+  "us10y": 4.88,
+  "usDate": "2026-12-11",
+  "spreadBp": -337.2
  },
  "pcr": {
+  "date": "2026-12-14",
+  "vol": 0.822,
+  "oi": 0.723,
+  "callVol": 324270,
+  "putVol": 266647
+ },
+ "pcrPrev": {
   "date": "2026-12-11",
   "vol": 0.944,
   "oi": 0.719,
   "callVol": 356248,
   "putVol": 336134
  },
- "pcrPrev": {
-  "date": "2026-12-10",
-  "vol": 0.659,
-  "oi": 0.718,
-  "callVol": 450906,
-  "putVol": 297275
- },
  "pePct": null,
- "peSamples": 1,
- "erp": 5.951,
+ "peSamples": 2,
+ "erp": 6.028,
  "spark": {
   "hs300": [
-   3979.8,
    3976.46,
    3983.77,
    3984.84,
@@ -445,10 +475,10 @@ const SNAPSHOT = {
    4013.84,
    3995.85,
    4016.95,
-   3989.75
+   3989.75,
+   3998.25
   ],
   "bond": [
-   231.97,
    232.19,
    232.3,
    232.45,
@@ -467,10 +497,10 @@ const SNAPSHOT = {
    233.03,
    233.09,
    233.29,
-   233.47
+   233.47,
+   233.62
   ],
   "cnh": [
-   6.6664,
    6.6623,
    6.6624,
    6.6636,
@@ -489,11 +519,10 @@ const SNAPSHOT = {
    6.6625,
    6.665,
    6.6726,
-   6.6697
+   6.6697,
+   6.6767
   ],
   "gc": [
-   1.375,
-   1.305,
    1.35,
    1.365,
    1.385,
@@ -511,7 +540,31 @@ const SNAPSHOT = {
    1.21,
    1.3,
    1.305,
-   1.28
+   1.28,
+   1.275,
+   1.29
+  ],
+  "lb": [
+   0.94,
+   0.88,
+   0.85,
+   1.1,
+   1.07,
+   1.04,
+   0.95,
+   0.83,
+   1.34,
+   1.4,
+   1.07,
+   0.94,
+   0.78,
+   1.09,
+   0.94,
+   0.93,
+   0.85,
+   0.94,
+   1.2,
+   0.97
   ]
  },
  "stale": []
@@ -718,8 +771,22 @@ function compute(){
 
   /* ---- 波动层：三票 ---- */
   const v1 = extreme ? 0 : ((b.upRatio>=0.55 && b.trin<=1.0) ? 1 : ((b.upRatio<=0.45 || b.trin>=1.15) ? -1 : 0));
-  const liangbi = s.indices[1] ? s.indices[1].liangbi : null;
+  const idx300 = (s.indices && s.indices[1]) ? s.indices[1] : null;
+  const liangbi = idx300 && typeof idx300.liangbi==='number' ? idx300.liangbi : null;
+  const liangbi5 = idx300 && typeof idx300.liangbi5==='number' ? idx300.liangbi5 : null;
   const v2 = liangbi===null?0:(liangbi>=1.0?1:(liangbi<=0.85?-1:0));
+  /* 量价配合：量比单独看没意义，必须跟涨跌方向一起看（第三集「涨得实不实」） */
+  const pct300 = idx300 && typeof idx300.pct==='number' ? idx300.pct : null;
+  let lbTag = '量价中性', lbCls = 'x';
+  if(liangbi!==null && pct300!==null){
+    if(pct300>0 && liangbi<0.85){ lbTag='涨但缩量·虚涨'; lbCls='s'; }
+    else if(pct300<0 && liangbi>1.05){ lbTag='跌且放量·出货'; lbCls='s'; }
+    else if(pct300>=0 && liangbi>=1.0){ lbTag='放量上涨·涨得实'; lbCls='b'; }
+    else if(pct300<0 && liangbi<=0.9){ lbTag='缩量下跌·抛压轻'; lbCls='x'; }
+    else if(pct300<0 && liangbi>=0.9){ lbTag='温和放量下跌'; lbCls='s'; }
+    else { lbTag='缩量整理'; lbCls='x'; }
+  }
+  const lbAll = (b && typeof b.liangbi==='number') ? b.liangbi : null;
   let v3=0;
   if(state.pcrMode!=='vol' && pcrOiNow!==null && pcrOiChg!==null){
     v3 = pcrOiChg<-3?1:(pcrOiChg>3?-1:0);              // 仓口径：±3% 才算变化
@@ -728,7 +795,7 @@ function compute(){
     v3 = ch<-0.05?1:(ch>0.05?-1:0);                    // 仓口径缺失时退回量口径
   }
   const votes=[{k:'① 宽度（涨家占比＋TRIN）',v:v1,na:extreme},
-               {k:'② 量比（沪深300/20日均额）',v:v2},
+               {k:'② 量比（沪深300 / 20日均量）',v:v2},
                {k:'③ 期权 PCR 变化（'+(state.pcrMode==='vol'?'量':'仓')+'口径）',v:v3,na:(state.pcrMode!=='vol' && pcrOiNow!==null && pcrOiChg===null)}];
   const upV = votes.filter(x=>x.v===1).length, dnV = votes.filter(x=>x.v===-1).length;
   const avail = votes.filter(x=>x.v!==0 || (x.k.startsWith('③') && pcrNow!==null));
@@ -746,7 +813,14 @@ function compute(){
 
   return {env:{state:envState,txt:envTxt,groups:envGroups,loose,tight,known:known.length},
           str:{state:strState,txt:strTxt,rows,bullN,bearN},
-          vol:{state:volState,txt:volTxt,votes,upV,dnV},
+          vol:{state:volState,txt:volTxt,votes,upV,dnV,
+               lb:{v:liangbi,v5:liangbi5,
+                   ma20vol: idx300 ? idx300.ma20vol : null,
+                   amt: idx300 ? idx300.amt : null,
+                   pct: pct300, tag: lbTag, cls: lbCls,
+                   allA: lbAll, allMa: (b && typeof b.amtMa20==='number') ? b.amtMa20 : null,
+                   allAmt: (b && typeof b.amtAll==='number') ? b.amtAll : null,
+                   allAgree: (liangbi===null||lbAll===null) ? null : ((liangbi>=1)===(lbAll>=1))}},
           buyReady, sellReady,
           envOk, strOk, volOk};
 }
@@ -759,7 +833,7 @@ function renderTape(){
       <div class="n">${i.name}</div>
       <div class="p ${cls(i.pct)}">${i.price.toFixed(2)}</div>
       <div class="c ${cls(i.pct)}">${pctTxt(i.pct)}</div>
-      <div class="a">${typeof i.amt==='number'?i.amt.toFixed(0)+'亿':'额—'} · 量比 ${i.liangbi!==null&&i.liangbi!==undefined?i.liangbi.toFixed(2):'—'}</div>
+      <div class="a">${typeof i.amt==='number'?i.amt.toFixed(0)+'亿':'额—'} · 量比 ${i.liangbi!==null&&i.liangbi!==undefined?i.liangbi.toFixed(2):'—'}${i.liangbi5!==null&&i.liangbi5!==undefined?'/'+i.liangbi5.toFixed(2):''}</div>
     </div>`).join('');
 }
 
@@ -830,11 +904,17 @@ function renderVol(R){
   const pcrIn = `<div class="row"><div class="lb">期权 PCR <em>量 / 仓</em></div>
     <div class="val" style="font-size:13px">${pcLive===null?'<span class="tag x">待补</span>':num(pcLive,3)+chg(pcRate)}　<span style="color:var(--dim)">/</span>　${pcOi===null?'—':num(pcOi,3)+chg(pcOiRate)}</div>
     <div class="note">中金所股指期权（HO/IO/MO）认沽÷认购：量口径＝成交量比${pc?'，当日 '+pc.vol:''}；仓口径＝持仓量比${pc&&pc.oi?'，当日 '+pc.oi:''}。量口径受当日对冲盘进出影响、噪声大；仓口径反映真实仓位，第三集讲的正是这两个口径，本页判定以仓口径为准。</div></div>`;
+  const LB = R.vol.lb || {};
+  const lbTxt = (v,c=2)=> (v===null||v===undefined) ? '—' : num(v,c);
+  const lbRow = `<div class="row"><div class="lb">量比明细 <em>20日 / 5日</em></div>
+    <div class="val" style="font-size:13px">${lbTxt(LB.v)} <span style="color:var(--dim)">/</span> ${lbTxt(LB.v5)}　<span class="tag ${LB.v===null?'x':(LB.cls||'x')}">${LB.v===null?'无数据':(LB.tag||'量价中性')}</span></div>
+    ${spark((state.snap.spark||{}).lb,'#5b9df9',{ref:1,fmt:v=>v.toFixed(2),to:state.snap.tradeDate||''})}
+    <div class="note">量比＝当日成交量 ÷ 前 20 个交易日均量：≥1 放量、≤0.85 缩量；后面那列是 5 日口径，短钱进出更快显形，两个口径打架说明资金在换手而不是趋势推进。今日沪深300 ${LB.pct===null||LB.pct===undefined?'—':pctTxt(LB.pct)}，20 日均量 ${lbTxt(LB.ma20vol)} 亿股。全 A 量比 ${lbTxt(LB.allA)}（全市场成交额 ${LB.allAmt===null||LB.allAmt===undefined?'—':num(LB.allAmt,0)+' 亿'} / 前 20 日均额 ${lbTxt(LB.allMa,0)} 亿）${LB.allAgree===null?'':'，与沪深300 '+(LB.allAgree?'同向':'背离')}。曲线蓝线为沪深300 近 20 日量比，橙色虚线是 1.0 的基准——越过基准且股价同向，才算「涨得实」。</div></div>`;
   $('#volRows').innerHTML = R.vol.votes.map(v=>`
     <div class="row"><div class="lb">${v.k}</div>
       <div class="val">${v.na?'<span class="tag x">失效</span>':(v.v===1?'<span class="tag b">多</span>':(v.v===-1?'<span class="tag s">空</span>':'<span class="tag x">弃权/中</span>'))}</div>
       ${v.na?'<div class="note">今日全涨或全跌，该指标没有区分度，按失效处理不计票。</div>':''}
-    </div>`).join('') + pcrIn +
+    </div>` + (v.k.indexOf('②')===0 ? lbRow : '')).join('') + pcrIn +
     `<div class="row"><div class="lb">投票结果</div><div class="val" style="font-size:13px">多 ${R.vol.upV} · 空 ${R.vol.dnV}</div>
       <div class="note">规则：≥2 票看多且 0 票反对 → 波动层看多；≥2 票看空 → 看空；其余中性。</div></div>` +
     `<div class="row"><div class="lb">还差什么</div><div class="val"></div>
@@ -897,7 +977,9 @@ function renderHero(R){
   // KPI
   const b = state.snap.breadth;
   $('#kAmt').textContent = (b.amtAll/10000).toFixed(2)+' 万亿';
-  $('#kLb').textContent = state.snap.indices[1] && state.snap.indices[1].liangbi!==null ? state.snap.indices[1].liangbi.toFixed(2) : '—';
+  const i300 = state.snap.indices[1] || {};
+  const f2 = v => (v===null||v===undefined) ? '—' : v.toFixed(2);
+  $('#kLb').textContent = f2(i300.liangbi) + ' / ' + f2(i300.liangbi5);
   $('#bUp').textContent = b.up; $('#bDn').textContent = b.down;
   $('#barUp').style.width = (b.up/b.total*100).toFixed(1)+'%';
   $('#barDn').style.width = (b.down/b.total*100).toFixed(1)+'%';

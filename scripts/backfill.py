@@ -334,6 +334,82 @@ def fill_gc():
     print("  写入 GC007 %d / %d" % (n, len(dates)))
 
 
+def lb_of(kl, i):
+    """某交易日的量比：对前 20 日均量 / 对前 5 日均量，附 20 日均量（亿股）"""
+    if i is None or i < 20 or not kl:
+        return {}
+    m20 = sum(x["v"] for x in kl[i - 20:i]) / 20.0
+    m5 = sum(x["v"] for x in kl[i - 5:i]) / 5.0
+    if not m20 or not m5:
+        return {}
+    return {"liangbi": round(kl[i]["v"] / m20, 2),
+            "liangbi5": round(kl[i]["v"] / m5, 2),
+            "ma20vol": round(m20 / 1e8, 2)}
+
+
+def fill_lb():
+    """重算全部历史量比：20 日 / 5 日口径、沪深300 量比曲线、全 A 量比"""
+    ser, pos = {}, {}
+    for sym, code, name in IDX:
+        kl = kline(sym, 700)
+        if len(kl) < 22:
+            print("   ! %s %s 只有 %d 根，跳过" % (code, name, len(kl)), file=sys.stderr)
+            continue
+        ser[code] = kl
+        pos[code] = {x["d"]: i for i, x in enumerate(kl)}
+        print("   %s %s %d 根 %s~%s" % (code, name, len(kl), kl[0]["d"], kl[-1]["d"]))
+    if "000300" not in ser:
+        print("  沪深300 取不到，放弃")
+        return
+
+    files = sorted(glob.glob(os.path.join(HIST, "*.json")))
+    objs, amts = {}, {}
+    for f in files:
+        d = os.path.basename(f)[:-5]
+        if len(d) != 10:
+            continue
+        try:
+            with open(f, encoding="utf-8") as fh:
+                objs[d] = json.load(fh)
+        except Exception:
+            continue
+        a = (objs[d].get("breadth") or {}).get("amtAll")
+        if isinstance(a, (int, float)) and a > 0:
+            amts[d] = a
+
+    days = sorted(objs)
+    kl300 = ser["000300"]
+    n = 0
+    for di, d in enumerate(days):
+        obj = objs[d]
+        for it in obj.get("indices") or []:
+            code = it.get("code")
+            i = pos.get(code, {}).get(d)
+            lb = lb_of(ser.get(code) or [], i)
+            it["liangbi"] = lb.get("liangbi")
+            it["liangbi5"] = lb.get("liangbi5")
+            it["ma20vol"] = lb.get("ma20vol")
+            it["unit"] = "vol"
+        obj.setdefault("spark", {})
+        hs = pos["000300"].get(d)
+        if hs is not None and hs >= 20:
+            obj["spark"]["lb"] = [
+                round(kl300[j]["v"] / (sum(x["v"] for x in kl300[j - 20:j]) / 20.0), 2)
+                for j in range(max(20, hs - 19), hs + 1)]
+        b = obj.get("breadth")
+        if b and isinstance(b.get("amtAll"), (int, float)):
+            prev = [amts[x] for x in days[:di] if x in amts][-20:]
+            if len(prev) >= 10:
+                ma = sum(prev) / len(prev)
+                b["amtMa20"] = round(ma, 1)
+                b["liangbi"] = round(b["amtAll"] / ma, 2)
+                b["lbn"] = len(prev)
+        with open(os.path.join(HIST, d + ".json"), "w", encoding="utf-8") as fh:
+            json.dump(obj, fh, ensure_ascii=False, separators=(",", ":"))
+        n += 1
+    print("  写入量比 %d / %d" % (n, len(days)))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=250)
@@ -346,7 +422,14 @@ def main():
                     help="只给已有历史文件补 USDCNH，不重跑宽度")
     ap.add_argument("--gc-only", action="store_true",
                     help="只给已有历史文件补 GC007，不重跑宽度")
+    ap.add_argument("--lb-only", action="store_true",
+                    help="只重算历史量比（20 日/5 日、沪深300 量比曲线、全 A 量比）")
     args = ap.parse_args()
+
+    if args.lb_only:
+        print("[lb] 重算历史量比 ...")
+        fill_lb()
+        return
 
     if args.pcr_only:
         print("[pcr] 给已有历史文件补中金所股指期权 PCR ...")
@@ -466,11 +549,7 @@ def main():
         return round((cur - prev) / prev * 100, 2) if prev else 0.0
 
     def day_liangbi(kl, i):
-        if i < 20:
-            return None
-        seg = [x["v"] for x in kl[i - 20:i]]
-        ma = sum(seg) / len(seg)
-        return round(kl[i]["v"] / ma, 2) if ma else None
+        return lb_of(kl, i)
 
     idx_pos = {}
     for code, kl in idx_ser.items():
@@ -490,12 +569,16 @@ def main():
             i = idx_pos.get(code, {}).get(d)
             if i is None:
                 indices.append({"code": code, "name": name, "price": None, "pct": None,
-                                "amt": None, "ma20amt": None, "liangbi": None})
+                                "amt": None, "ma20amt": None, "liangbi": None,
+                                "liangbi5": None, "ma20vol": None, "unit": "vol"})
                 continue
+            lb = day_liangbi(kl, i)
             indices.append({"code": code, "name": name,
                             "price": round(kl[i]["c"], 2), "pct": pct_of(kl, i),
                             "amt": None, "ma20amt": None,
-                            "liangbi": day_liangbi(kl, i)})
+                            "liangbi": lb.get("liangbi"),
+                            "liangbi5": lb.get("liangbi5"),
+                            "ma20vol": lb.get("ma20vol"), "unit": "vol"})
 
         s = stat.get(d)
         if s and s["n"] > 100:
@@ -526,9 +609,14 @@ def main():
                 ys["spreadBp"] = round((ys["cn10y"] - ys["us10y"]) * 100, 1)
 
         hs = idx_pos.get("000300", {}).get(d)
-        spark = {"hs300": [], "bond": [], "cnh": []}
+        spark = {"hs300": [], "bond": [], "cnh": [], "lb": []}
         if hs is not None:
             spark["hs300"] = [round(x["c"], 2) for x in base[max(0, hs - 19):hs + 1]]
+            kl3 = idx_ser.get("000300") or []
+            if hs >= 20:
+                spark["lb"] = [round(kl3[j]["v"] /
+                                     (sum(x["v"] for x in kl3[j - 20:j]) / 20.0), 2)
+                               for j in range(max(20, hs - 19), hs + 1)]
         if bi is not None:
             spark["bond"] = [round(x["c"], 2) for x in bond_ser[max(0, bi - 19):bi + 1]]
 
