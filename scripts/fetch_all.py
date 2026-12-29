@@ -3,110 +3,66 @@
 布鲁斯三层行情看板 · 数据抓取
 
 用法：python scripts/fetch_all.py
+      python scripts/fetch_all.py --force-stable   # 强制重抓稳定资金季度数据
+      python scripts/fetch_all.py --force           # 忽略时间门（非盘后/周末也执行并写盘）
 输出：data/latest.json + data/history/<交易日>.json
 
 稳健性设计
 1. 多源降级：指数优先腾讯（最稳），东财兜底；国债指数用腾讯 ifzq 兜底。
-2. 缺项不写空：某一块抓不到时沿用上一份 latest.json 的值，并打 stale 标记，
-   页面会显示“该块为 X 日数据”，不会把好数据冲掉。
-3. 只有指数一个都拿不到（且没有历史可沿用）才 exit 1，让 Action 失败报警。
+2. 缺项不写空：某一块抓不到时沿用上一份 latest.json 的值，并打 stale 标记。
+3. 只有指数一个都拿不到才 exit 1，让 Action 失败报警。
 4. PE 历史分位靠 history 目录自己攒，样本 <60 时返回 null。
+5. 稳定资金按季度缓存到 data/stable_fund.json，每日检查是否已生成，已生成跳过；
+   --force-stable 强制重抓。
 """
-import urllib.request, json, ssl, time, sys, os, glob, datetime, random
+import urllib.request, json, ssl, time, sys, os, glob, datetime, argparse, re
 from concurrent.futures import ThreadPoolExecutor
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATA = os.path.join(ROOT, "data")
-HIST = os.path.join(DATA, "history")
-LATEST = os.path.join(DATA, "latest.json")
-os.makedirs(HIST, exist_ok=True)
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
 
-HDR = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                  "(KHTML, like Gecko) Chrome/120.0 Safari/537.36",
-    "Referer": "https://quote.eastmoney.com/",
-}
-try:
-    CTX = ssl.create_default_context()
-except Exception:
-    CTX = ssl._create_unverified_context()
+from sources import (
+    ROOT, DATA, HIST, LATEST, STABLE_FILE, GDP_FILE,
+    HDR, CTX, IDX, ETF_LIST,
+    http_text, http_json,
+    kline_sina, kline_tencent, kline_em, kline,
+    stock_list,
+    fetch_dr007, fetch_shibor_1y,
+    fetch_yields, yields_latest, pcr_of, fetch_if_live, fetch_gc_live,
+    fetch_cnh_live, fetch_hs300pe_live, fetch_eq_pe_latest, fetch_mkt_erp,
+    fetch_omo, fetch_cnh_hibor,
+    fetch_gdp_series, gdp_need_quarter, gdp_prev_quarter_end,
+    fetch_etf_flow,
+    if_near_code, if_next_code, if_contract_expiry, fetch_if_contract, if_basis_pack,
+    sf_series_all, sf_series_cached, fetch_sf_quarter, sf_avail_quarter,
+)
 
-# 上一份数据（用于缺项沿用）
-PREV = {}
-if os.path.exists(LATEST):
-    try:
-        with open(LATEST, encoding="utf-8") as f:
-            PREV = json.load(f)
-    except Exception:
-        PREV = {}
-
-stale = []
+# 落盘结构（主结构 TRADE_RECORD_KEYS、spark 键序、写盘前剥除规则）统一取 schema，
+# 与 backfill 引用同一份，避免键名/默认值两边漂移。
+import schema
 
 
-def jget(url, ref=None, tries=4, timeout=20):
-    h = dict(HDR)
-    if ref:
-        h["Referer"] = ref
-    last = None
-    for i in range(tries):
-        try:
-            req = urllib.request.Request(url, headers=h)
-            with urllib.request.urlopen(req, timeout=timeout, context=CTX) as r:
-                b = r.read()
-            for enc in ("utf-8", "gbk"):
-                try:
-                    return json.loads(b.decode(enc))
-                except Exception:
-                    pass
-            return json.loads(b.decode("utf-8", "ignore"))
-        except Exception as e:
-            last = e
-            time.sleep(1.2 + i * 1.8)
-    raise last
-
-
-def sget(url, ref="https://finance.sina.com.cn", tries=3, timeout=20):
-    h = dict(HDR)
-    h["Referer"] = ref
-    last = None
-    for i in range(tries):
-        try:
-            req = urllib.request.Request(url, headers=h)
-            with urllib.request.urlopen(req, timeout=timeout, context=CTX) as r:
-                b = r.read()
-            for enc in ("gbk", "utf-8"):
-                try:
-                    return b.decode(enc)
-                except Exception:
-                    pass
-            return b.decode("utf-8", "ignore")
-        except Exception as e:
-            last = e
-            time.sleep(1.0 + i * 1.2)
-    raise last
+# HTTP 取数函数已迁至 sources.py：http_json / http_text
 
 
 def safe(name, fn, default=None):
+    t0 = time.time()
+    print("  → %s ..." % name, file=sys.stderr)
     try:
-        return fn()
+        r = fn()
+        print("  ✓ %s %.1fs" % (name, time.time() - t0), file=sys.stderr)
+        return r
     except Exception as e:
-        print("  ! %s: %s %s" % (name, type(e).__name__, str(e)[:90]), file=sys.stderr)
+        print("  ! %s: %s %s (%.1fs)" % (name, type(e).__name__, str(e)[:90], time.time() - t0), file=sys.stderr)
         return default
 
 
-out = {}
-out["ts"] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-
-IDX = [("sh000001", "000001", "上证指数"), ("sh000300", "000300", "沪深300"),
-       ("sh000852", "000852", "中证1000"), ("sz399006", "399006", "创业板指"),
-       ("sh000688", "000688", "科创50"), ("sh000016", "000016", "上证50"),
-       ("bj899050", "899050", "北证50")]
 
 
-# ---------- 1. 指数（腾讯优先） ----------
 def idx_tencent():
     q = ",".join(x[0] for x in IDX)
-    t = sget("https://qt.gtimg.cn/q=" + q, "https://gu.qq.com/")
+    t = http_text("https://qt.gtimg.cn/q=" + q, "https://gu.qq.com/")
     res = []
     for line in t.split(";"):
         if '="' not in line:
@@ -131,7 +87,7 @@ def idx_eastmoney():
          + ",".join(("0." if s.startswith("sz") or s.startswith("bj") else "1.") + c
                     for s, c, _n in IDX)
          + "&fields=f2,f3,f4,f6,f12,f14")
-    q = jget(u)
+    q = http_json(u)
     m = {x["f12"]: x for x in q["data"]["diff"]}
     res = []
     for _s, code, _n in IDX:
@@ -143,114 +99,43 @@ def idx_eastmoney():
     return res or None
 
 
-def tencent_kline(symbol, lmt=60):
-    u = ("https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=%s,day,,,%d,"
-         % (symbol, lmt))
-    d = jget(u)
-    node = (d.get("data") or {}).get(symbol) or {}
-    arr = node.get("day") or node.get("qfqday") or []
-    return [{"d": r[0], "c": float(r[2]),
-             "vol": float(r[5]) if len(r) > 5 and r[5] not in ("", None) else 0.0}
-            for r in arr]
-
-
-def sina_kline(symbol, lmt=60):
-    """新浪日 K 兜底（腾讯对机房 IP 常返回 501）"""
-    u = ("https://money.finance.sina.com.cn/quotes_service/api/json_v2.php/"
-         "CN_MarketData.getKLineData?symbol=%s&scale=240&ma=no&datalen=%d"
-         % (symbol, lmt))
-    h = dict(HDR)
-    h["Referer"] = "https://finance.sina.com.cn"
-    with urllib.request.urlopen(urllib.request.Request(u, headers=h),
-                                timeout=20, context=CTX) as r:
-        t = r.read().decode("utf-8", "ignore")
-    arr = json.loads(t) if t.strip().startswith("[") else []
-    return [{"d": x["day"], "c": float(x["close"]),
-             "vol": float(x.get("volume") or 0)} for x in arr]
-
-
-def em_kline(secid, lmt=60):
-    u = (f"https://push2his.eastmoney.com/api/qt/stock/kline/get?secid={secid}"
-         f"&fields1=f1,f2,f3&fields2=f51,f53,f57&klt=101&fqt=1&lmt={lmt}&end=20500101")
-    d = jget(u)
-    ks = d["data"]["klines"] if d.get("data") else []
-    return [{"d": p[0], "c": float(p[1]), "amt": float(p[2])}
-            for p in (k.split(",") for k in ks)]
-
-
-indices = safe("indices/tencent", idx_tencent) or safe("indices/eastmoney", idx_eastmoney)
-
-if not indices:
-    if PREV.get("indices"):
-        indices = PREV["indices"]
-        stale.append("indices")
-        print("  指数全部失败，沿用上一份 %s" % PREV.get("tradeDate"), file=sys.stderr)
-    else:
-        print("指数一个都没取到且无历史可沿用，放弃写入", file=sys.stderr)
-        sys.exit(1)
-
-# ---------- 2. 交易日（先定，量比要拿它校验 K 线是否已更新到当天） ----------
-kl300 = safe("kline300", lambda: em_kline("1.000300", 3), []) or \
-        safe("kline300t", lambda: tencent_kline("sh000300", 3), []) or \
-        safe("kline300s", lambda: sina_kline("sh000300", 3), [])
-out["tradeDate"] = (kl300[-1]["d"] if kl300 else
-                    PREV.get("tradeDate") or datetime.date.today().isoformat())
-TD = out["tradeDate"]
+# K 线取数函数已迁至 sources.py：kline_sina / kline_tencent / kline_em
 
 
 def _intraday_factor():
-    """盘中跑时把没走完的当日成交额折算成全天口径（240 分钟）；收盘后返回 1。
-    注意必须用北京时间：GitHub Runner 是 UTC，用本机时间会把 20:34 当成 12:34 午休，系数错成 2 倍。"""
     now = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=8)
     if now.date().isoformat() != TD:
         return 1.0
     t = now.hour * 60 + now.minute
-    if t < 570:                     # 9:30 前，当日还没量
+    if t < 570:
         return 1.0
     if t <= 690:
-        m = t - 570                 # 9:30–11:30
+        m = t - 570
     elif t < 780:
-        m = 120                     # 午休
+        m = 120
     elif t <= 900:
-        m = 120 + (t - 780)         # 13:00–15:00
+        m = 120 + (t - 780)
     else:
         return 1.0
     return min(240.0 / max(m, 1), 4.0)
 
 
-def kline_for(sym, code, need=60):
-    """腾讯 → 新浪 → 东财，取第一条**够长**的序列。
-    腾讯对北证50 等品种只返回 1 根 K 线，旧逻辑判 `if not kl` 会把它当成成功，
-    导致该指数量比长期为空——这里必须校验长度。"""
-    for nm, fn in (
-        ("tx", lambda: tencent_kline(sym, need)),
-        ("sina", lambda: sina_kline(sym, need)),
-        ("em", lambda: em_kline(("0." if code in ("399006", "899050") else "1.") + code, need)),
-    ):
-        kl = safe("kl-" + nm + "/" + sym, fn, []) or []
-        if len(kl) >= 22:
-            if nm == "tx":          # 腾讯成交量单位是「手」，统一成股
-                for x in kl:
-                    x["vol"] = x.get("vol", 0) * 100
-            return kl, nm
-    return [], None
+# 多源调度 kline_for 已由 sources.py 的 kline(sym, code, need) 取代
 
 
 def liangbi_of(kl, td, factor=1.0):
-    """今日量 / 前 20 日均量、前 5 日均量；顺带给出近 20 日量比序列与 20 日均额（亿元）"""
     key = "amt" if kl and "amt" in kl[0] else ("vol" if kl and "vol" in kl[0] else None)
     if not key or len(kl) < 22:
         return {}
     vals = [x.get(key) or 0.0 for x in kl]
     dates = [x.get("d") for x in kl]
     i = len(kl) - 1
-    if dates[i] != td and td in dates:          # 序列末根不是当天就回退到当天位置
+    if dates[i] != td and td in dates:
         i = dates.index(td)
     if i < 20:
         return {}
     b20 = sum(vals[i - 20:i]) / 20.0
     b5 = sum(vals[i - 5:i]) / 5.0
-    # 只有 amt 口径才给「20 日均额」；指数成交量×点位不等于成交额，不能瞎折算
     a20 = sum(vals[i - 20:i]) / 20.0 if key == "amt" else None
     if not b20 or not b5:
         return {}
@@ -262,26 +147,6 @@ def liangbi_of(kl, td, factor=1.0):
             "ma20amt": round(a20 / 1e8, 1) if a20 else None,
             "ma20vol": round(b20 / 1e8, 2), "ser": ser}
 
-
-# ---------- 3. 量比（同一条序列自比，避免实时与历史口径打架） ----------
-FACTOR = _intraday_factor()
-for it in indices:
-    sym = next((s for s, c, _n in IDX if c == it["code"]), None)
-    kl, src = (kline_for(sym, it["code"]) if sym else ([], None))
-    lb = liangbi_of(kl, TD, FACTOR)
-    it["unit"] = lb.get("key")                      # amt=成交额口径，vol=成交量折算
-    it["ma20amt"] = lb.get("ma20amt")               # 20 日均额（亿元）
-    it["liangbi"] = lb.get("liangbi")               # 对 20 日均
-    it["liangbi5"] = lb.get("liangbi5")             # 对 5 日均（更灵敏）
-    it["ma20vol"] = lb.get("ma20vol")               # 20 日均量（亿股）
-    it["lbsrc"] = src
-    it["hist"] = kl[-40:] if kl else []
-    if lb.get("ser"):
-        it["lbSer"] = lb["ser"]
-
-out["indices"] = indices
-
-# ---------- 3. 全市场宽度 ----------
 FS = "m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23"
 
 
@@ -290,7 +155,7 @@ def page(pn):
          f"&fltt=2&invt=2&fid=f3&fs={FS}&fields=f2,f3,f6,f12")
     for attempt in range(3):
         try:
-            d = jget(u, tries=1, timeout=8)
+            d = http_json(u, tries=1, timeout=8)
             if d.get("data") and d["data"].get("diff"):
                 return d["data"]
         except Exception:
@@ -299,11 +164,8 @@ def page(pn):
     return None
 
 
-def calc_breadth(rows, kp, ka):
-    """rows 为逐股记录，kp/ka 为涨跌幅、成交额字段名（成交额单位：元）"""
-    def n(v):
-        return isinstance(v, (int, float))
-
+def calc_breadth(rows, kp, ka, amt_src):
+    """按行统计市场宽度；amt_src 标记 amtAll 的来源口径（em/sina/est），就地内嵌。"""
     def f(v):
         try:
             return float(v)
@@ -326,11 +188,11 @@ def calc_breadth(rows, kp, ka):
         "trin": round(trin, 3),
         "zt": len([r for r in rows if (f(r.get(kp)) or 0) >= 9.8]),
         "dt": len([r for r in rows if (f(r.get(kp)) or 0) <= -9.8]),
+        "amtAllSrc": amt_src,
     }
 
 
 def breadth_eastmoney():
-    """东财对云机房 IP 常直接断连，这里给总时长设上限，超时立刻交给新浪兜底"""
     from concurrent.futures import as_completed
     t0 = time.time()
     first = page(1)
@@ -340,7 +202,7 @@ def breadth_eastmoney():
     pages = (total + 99) // 100
     rows = list(first["diff"])
     got = {1}
-    with ThreadPoolExecutor(max_workers=6) as ex:
+    with ThreadPoolExecutor(max_workers=1) as ex:
         futs = {ex.submit(page, p): p for p in range(2, pages + 1)}
         try:
             for fu in as_completed(futs, timeout=90):
@@ -357,12 +219,11 @@ def breadth_eastmoney():
         print("  东财宽度只拿到 %d/%d 页" % (len(got), pages), file=sys.stderr)
         return None
     print("  东财宽度 %d 页耗时 %.1fs" % (pages, time.time() - t0), file=sys.stderr)
-    return calc_breadth(rows, "f3", "f6")
+    return calc_breadth(rows, "f3", "f6", schema.AMTALL_SRC_EM)
 
 
 def breadth_sina():
-    """备用源：新浪全A列表。东财 push2 对云机房 IP 常常直接断连，Actions 上就靠这个兜底。"""
-    total = int(str(sget(
+    total = int(str(http_text(
         "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/"
         "Market_Center.getHQNodeStockCount?node=hs_a", ref="https://finance.sina.com.cn")).strip().strip('"'))
     pages = (total + 99) // 100
@@ -373,7 +234,7 @@ def breadth_sina():
              "&node=hs_a&symbol=&_s_r_a=page" % p)
         for i in range(4):
             try:
-                s = sget(u, ref="https://finance.sina.com.cn")
+                s = http_text(u, ref="https://finance.sina.com.cn")
                 if s.strip().startswith("["):
                     return json.loads(s)
             except Exception:
@@ -396,25 +257,17 @@ def breadth_sina():
         if not k or k in seen:
             continue
         if not str(k).lower().startswith(("sh", "sz")):
-            continue          # 去掉北交所，跟东财口径对齐
+            continue
         seen.add(k)
         uniq.append(r)
-    return calc_breadth(uniq, "changepercent", "amount")
+    return calc_breadth(uniq, "changepercent", "amount", schema.AMTALL_SRC_SINA)
 
 
-br = safe("breadth/eastmoney", breadth_eastmoney) or safe("breadth/sina", breadth_sina)
-if not br:
-    br = PREV.get("breadth")
-    stale.append("breadth")
-    print("  宽度失败，沿用上一份（可能为空）", file=sys.stderr)
-out["breadth"] = br
-
-# 全 A 量比：当日全市场成交额 / 前 20 个交易日全市场成交额均值（从历史快照取，落在 breadth 里）
 def breadth_liangbi(cur_amt):
     vals = []
     for f in sorted(glob.glob(os.path.join(HIST, "*.json"))):
         d = os.path.basename(f)[:-5]
-        if d >= TD:                     # 不含当日，只做基数
+        if d >= TD:
             continue
         try:
             with open(f, encoding="utf-8") as fh:
@@ -433,83 +286,92 @@ def breadth_liangbi(cur_amt):
             "lbn": len(vals)}
 
 
-if out.get("breadth"):
-    amt_now = out["breadth"].get("amtAll")
-    if isinstance(amt_now, (int, float)) and FACTOR != 1.0:
-        out["breadth"]["amtAll"] = round(amt_now * FACTOR, 1)
-    out["breadth"].update(breadth_liangbi(out["breadth"].get("amtAll")))
+# >>> IF 近月/次月 12 个月年化曲线  (generated by patch_if_curve.py)
 
-# ---------- 4. 股指期货 IF 主力 ----------
+def attach_if_curve(out, span=250):
+    """把 history 里逐日 if.near / if.next 的年化拼成曲线，写进 out["if"]["curve"]。
+
+    曲线项为 [date, 近月年化, 次月年化, 近月−次月]；年化不可比（临近交割）时为 None，
+    页面据此断开折线。近月/次月由 fetch_all 每日追写、backfill 按日回补，
+    本函数只做「读 history + 追加当日」，不额外发请求。
+    """
+    io = out.get("if")
+    if not isinstance(io, dict):
+        return
+    td = out.get("tradeDate")
+
+    def _pair(d):
+        n = d.get("near") if isinstance(d.get("near"), dict) else {}
+        x = d.get("next") if isinstance(d.get("next"), dict) else {}
+        a, b = n.get("ann"), x.get("ann")
+        a = a if isinstance(a, (int, float)) else None
+        b = b if isinstance(b, (int, float)) else None
+        return a, b
+
+    curve = []
+    for f in sorted(glob.glob(os.path.join(HIST, "*.json")))[-400:]:
+        dd = os.path.basename(f)[:-5]
+        if len(dd) != 10 or dd == td:
+            continue
+        try:
+            with open(f, encoding="utf-8") as fh:
+                o = json.load(fh)
+        except Exception:
+            continue
+        oi = o.get("if")
+        if not isinstance(oi, dict):
+            continue
+        a, b = _pair(oi)
+        if a is None and b is None:
+            continue
+        curve.append([dd, a, b, (round(a - b, 1) if (a is not None and b is not None) else None)])
+
+    if td:
+        a, b = _pair(io)
+        if a is not None or b is not None:
+            item = [td, a, b, (round(a - b, 1) if (a is not None and b is not None) else None)]
+            if curve and curve[-1][0] == td:
+                curve[-1] = item
+            else:
+                curve.append(item)
+    curve = curve[-span:]
+    if curve:
+        io["curve"] = curve
+    out["if"] = io
+
+# <<< IF 近月/次月 12 个月年化曲线
+
+
 def fetch_if():
-    import re
-    t = sget("https://hq.sinajs.cn/list=nf_IF0")
-    seg = t.split('"')[1].split(",")
+    live = fetch_if_live()
+    seg = live["raw"]
     dtxt = ""
     for i, s in enumerate(seg):
         if re.fullmatch(r"\d{4}-\d{2}-\d{2}", s.strip()):
             dtxt = s.strip() + " " + (seg[i + 1].strip() if i + 1 < len(seg) else "")
             break
-    last = float(seg[3])
+    last = live["last"]
     hs = [i for i in out["indices"] if i["code"] == "000300"][0]
-    return {"open": float(seg[0]), "high": float(seg[1]), "low": float(seg[2]),
+    spot = hs["price"]
+    pack = {"open": live["open"], "high": live["high"], "low": live["low"],
             "last": last, "time": dtxt,
-            "basis": round(last - hs["price"], 2),
-            "basisPct": round((last - hs["price"]) / hs["price"] * 100, 3)}
+            "basis": round(last - spot, 2),
+            "basisPct": round((last - spot) / spot * 100, 3)}
+    # 近月 / 次月「真实合约」的基差年化：主连 IF0 会随持仓切换标的、与到期日易错配，
+    # 故方向判定改以真实近月/次月为准；任一合约取不到都不影响上面的主值。
+    td = out.get("tradeDate")
+    if td:
+        _nc = if_near_code(td)
+        pack["near"] = if_basis_pack(_nc, spot, td)
+        pack["next"] = if_basis_pack(if_next_code(_nc), spot, td)
+    return pack
 
 
-out["if"] = safe("if", fetch_if) or PREV.get("if")
-if out["if"] is PREV.get("if") and out["if"]:
-    stale.append("if")
-
-# ---------- 5. USDCNH ----------
 def fetch_cnh():
-    # 主源：新浪外汇日 K（带历史，最稳）
-    try:
-        u = ("https://vip.stock.finance.sina.com.cn/forex/api/jsonp.php/"
-             "var%20_fx_susdcnh=/NewForexService.getDayKLine?symbol=fx_susdcnh")
-        t = sget(u, ref="https://finance.sina.com.cn")
-        body = t.split('("', 1)[1].split('")', 1)[0]
-        ser = []
-        for x in body.split("|"):
-            p = x.split(",")
-            if len(p) > 2 and p[0]:
-                try:
-                    ser.append({"d": p[0], "c": float(p[2])})
-                except Exception:
-                    pass
-        if len(ser) >= 2:
-            res = {"value": round(ser[-1]["c"], 4), "hist": ser[-30:]}
-            if len(ser) >= 21:
-                a, b = ser[-21]["c"], ser[-1]["c"]
-                res["chg20"] = round((b - a) / a * 100, 2)
-            return res
-    except Exception:
-        pass
-    try:
-        kl = jget("https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=133.USDCNH"
-                  "&fields1=f1&fields2=f51,f53&klt=101&fqt=1&lmt=30&end=20500101")
-        ks = [k.split(",") for k in kl["data"]["klines"]]
-        ser = [{"d": k[0], "c": float(k[1])} for k in ks]
-        res = {"value": ser[-1]["c"], "hist": ser}
-        if len(ser) >= 21:
-            a, b = ser[-21]["c"], ser[-1]["c"]
-            res["chg20"] = round((b - a) / a * 100, 2)
-        return res
-    except Exception:
-        pass
-    # 备用：新浪外汇实时
-    t = sget("https://hq.sinajs.cn/list=fx_susdcnh")
-    seg = t.split('"')[1].split(",")
-    return {"value": round(float(seg[8]), 4)}
-
-
-out["usdcnh"] = safe("usdcnh", fetch_cnh) or PREV.get("usdcnh")
-if out["usdcnh"] is PREV.get("usdcnh") and out["usdcnh"]:
-    stale.append("usdcnh")
+    return fetch_cnh_live()
 
 
 def merge_cnh_history():
-    """USDCNH 20 日变化用 history 目录自建序列；接口已给足历史时直接用"""
     cur = out.get("usdcnh") or {}
     if len(cur.get("hist") or []) >= 21:
         cur["hist"] = cur["hist"][-30:]
@@ -534,15 +396,10 @@ def merge_cnh_history():
     out["usdcnh"] = cur
 
 
-merge_cnh_history()
-
-# ---------- 6. 国债指数 ----------
 def fetch_bond():
-    kl = safe("bond-em", lambda: em_kline("1.000012", 90), []) or []
+    kl = safe("bond-tx", lambda: kline_tencent("sh000012", 90), []) or []
     if not kl:
-        kl = safe("bond-tx", lambda: tencent_kline("sh000012", 90), []) or []
-    if not kl:
-        kl = safe("bond-sina", lambda: sina_kline("sh000012", 90), []) or []
+        kl = safe("bond-sina", lambda: kline_sina("sh000012", 90), []) or []
     if len(kl) < 21:
         raise RuntimeError("insufficient")
     ser = [{"d": x["d"], "c": x["c"]} for x in kl]
@@ -550,28 +407,13 @@ def fetch_bond():
     return {"level": ser[-1]["c"], "chg20": chg20, "hist": ser[-40:]}
 
 
-out["bond"] = safe("bond", fetch_bond) or PREV.get("bond")
-if out["bond"] is PREV.get("bond") and out["bond"]:
-    stale.append("bond")
-
-# ---------- 7. 沪深300 PE ----------
 def fetch_pe():
-    t = sget("https://qt.gtimg.cn/q=sh000300", "https://gu.qq.com/")
-    seg = t.split('"')[1].split("~")
-    if len(seg) > 39 and seg[39]:
-        return float(seg[39])
-    raise RuntimeError("no pe")
+    return fetch_hs300pe_live()
 
 
-out["hs300pe"] = safe("pe", fetch_pe) or PREV.get("hs300pe")
-
-# ---------- 8. GC007 ----------
 def fetch_gc():
-    t = sget("https://hq.sinajs.cn/list=sh204007")
-    seg = t.split('"')[1].split(",")
-    res = {"value": float(seg[1]), "time": seg[-3] + " " + seg[-2]}
-    # 顺带取日 K，供 B 组曲线使用
-    kl = safe("gc-kline", lambda: sina_kline("sh204007", 30), []) or []
+    res = fetch_gc_live()
+    kl = safe("gc-kline", lambda: kline_sina("sh204007", 30), []) or []
     if kl:
         ser = [x["c"] for x in kl]
         if ser and abs(ser[-1] - res["value"]) > 1e-9:
@@ -580,33 +422,7 @@ def fetch_gc():
     return res
 
 
-out["gc007"] = safe("gc007", fetch_gc) or PREV.get("gc007")
 
-# ---------- 9. 中美国债收益率（东财数据中心） ----------
-def fetch_yields():
-    u = ("https://datacenter-web.eastmoney.com/api/data/v1/get?columns=ALL&pageSize=8"
-         "&sortColumns=SOLAR_DATE&sortTypes=-1&reportName=RPTA_WEB_TREASURYYIELD")
-    rows = jget(u)["result"]["data"]
-    cn = us = None
-    cn_date = us_date = None
-    for r in rows:                       # 中国数据当天出，美国数据常晚一天，分别取最近有效值
-        if cn is None and isinstance(r.get("EMM00166466"), (int, float)):
-            cn, cn_date = r["EMM00166466"], r["SOLAR_DATE"][:10]
-        if us is None and isinstance(r.get("EMG00001310"), (int, float)):
-            us, us_date = r["EMG00001310"], r["SOLAR_DATE"][:10]
-        if cn is not None and us is not None:
-            break
-    res = {"date": cn_date, "cn10y": cn, "us10y": us, "usDate": us_date}
-    if isinstance(cn, (int, float)) and isinstance(us, (int, float)):
-        res["spreadBp"] = round((cn - us) * 100, 1)
-    return res
-
-
-out["yields"] = safe("yields", fetch_yields) or PREV.get("yields")
-if out["yields"] is PREV.get("yields") and out["yields"]:
-    stale.append("yields")
-
-# ---------- 10. 期权 PCR（中金所股指期权，自动） ----------
 def xget(url, timeout=15):
     h = dict(HDR)
     h["Referer"] = "http://www.cffex.com.cn/"
@@ -616,67 +432,24 @@ def xget(url, timeout=15):
 
 
 def fetch_pcr():
-    """中金所每日行情 XML：汇总 HO/IO/MO 股指期权的认购、认沽成交量与持仓"""
-    import re
+    """当日 PCR；当日未发布时只回溯最近 3 个交易日（自动跳过周末），单次 6 秒超时。"""
     d = datetime.date.today()
-    for back in range(0, 8):
+    tried = 0
+    for back in range(0, 6):
         dd = d - datetime.timedelta(days=back)
-        u = ("http://www.cffex.com.cn/sj/hqsj/rtj/%s/index.xml"
-             % dd.strftime("%Y%m/%d"))
-        try:
-            t = xget(u)
-        except Exception:
+        if dd.weekday() >= 5:                     # 跳过周六/周日
             continue
-        if "<dailydata" not in t:
-            continue
-        ids = re.findall(r"<instrumentid>([^<]+)</instrumentid>", t)
-        vols = re.findall(r"<volume>([^<]+)</volume>", t)
-        ois = re.findall(r"<openinterest>([^<]+)</openinterest>", t)
-        if not ids or len(ids) != len(vols) or len(ids) != len(ois):
-            continue
-        cv = pv = co = po = 0.0
-        for i, v, o in zip(ids, vols, ois):
-            if not i.split("-")[0].startswith(("HO", "IO", "MO")):
-                continue
-            try:
-                v = float(v)
-                o = float(o)
-            except Exception:
-                continue
-            if "-C-" in i:
-                cv += v
-                co += o
-            elif "-P-" in i:
-                pv += v
-                po += o
-        if cv > 0:
-            return {"date": dd.isoformat(), "vol": round(pv / cv, 3),
-                    "oi": round(po / co, 3) if co else None,
-                    "callVol": int(cv), "putVol": int(pv)}
+        r = pcr_of(dd.isoformat())
+        if r and r.get("items"):
+            print("  pcr 命中 %s" % dd.isoformat(), file=sys.stderr, flush=True)
+            return r
+        tried += 1
+        if tried >= 3:                            # 最多试 3 个交易日
+            break
+    print("  pcr 回溯 3 个交易日均未取到（当日数据可能尚未发布）", file=sys.stderr, flush=True)
     return None
 
 
-out["pcr"] = safe("pcr", fetch_pcr) or PREV.get("pcr")
-if out.get("pcr") and isinstance(PREV.get("pcr"), dict) and PREV["pcr"].get("date") != out["pcr"].get("date"):
-    out["pcrPrev"] = PREV["pcr"]
-elif isinstance(PREV.get("pcrPrev"), dict) and out.get("pcr") \
-        and PREV["pcrPrev"].get("vol") != out["pcr"].get("vol"):
-    out["pcrPrev"] = PREV["pcrPrev"]
-
-# 首次接入自动 PCR 时从历史文件取上一交易日的值
-if not out.get("pcrPrev") and out.get("pcr"):
-    try:
-        prevs = sorted([f for f in glob.glob(os.path.join(HIST, "*.json"))
-                        if os.path.basename(f)[:10] < out.get("tradeDate", "")])
-        if prevs:
-            with open(prevs[-1], encoding="utf-8") as fh:
-                pr = json.load(fh).get("pcr")
-            if isinstance(pr, dict) and pr.get("vol") != out["pcr"].get("vol"):
-                out["pcrPrev"] = pr
-    except Exception:
-        pass
-
-# ---------- 11. PE 历史分位 ----------
 def pe_percentile(cur):
     if not isinstance(cur, (int, float)):
         return None, 0
@@ -694,59 +467,894 @@ def pe_percentile(cur):
     return round(sum(1 for v in vals if v <= cur) / len(vals) * 100, 1), len(vals)
 
 
-pct, nsample = pe_percentile(out.get("hs300pe"))
-out["pePct"] = pct
-out["peSamples"] = nsample
+def eq_pe_percentile(cur):
+    """全 A 等权 PE 中位数的历史分位；样本 <60 返回 null（口径与 pe_percentile 一致）。"""
+    if not isinstance(cur, (int, float)):
+        return None, 0
+    vals = []
+    for f in sorted(glob.glob(os.path.join(HIST, "*.json")))[-1500:]:
+        try:
+            with open(f, encoding="utf-8") as fh:
+                v = (json.load(fh).get("eqPe") or {}).get("median")
+            if isinstance(v, (int, float)) and v > 0:
+                vals.append(v)
+        except Exception:
+            pass
+    if len(vals) < 60:
+        return None, len(vals)
+    return round(sum(1 for v in vals if v <= cur) / len(vals) * 100, 1), len(vals)
 
-# ---------- 12. 股债收益差 ERP ----------
-y = out.get("yields") or {}
-if isinstance(out.get("hs300pe"), (int, float)) and out["hs300pe"] > 0 \
-        and isinstance(y.get("cn10y"), (int, float)):
-    out["erp"] = round(100.0 / out["hs300pe"] - y["cn10y"], 3)
 
-# ---------- 13. 迷你走势 ----------
-pspark = PREV.get("spark") or {}
-out["spark"] = {
-    "hs300": [x["c"] for x in (out["indices"][1].get("hist") or [])][-20:]
-    if len(out["indices"]) > 1 else [],
-    "bond": [x["c"] for x in ((out.get("bond") or {}).get("hist") or [])][-20:],
-    "cnh": [x["c"] for x in ((out.get("usdcnh") or {}).get("hist") or [])][-20:],
-    "gc": [x["c"] for x in ((out.get("gc007") or {}).get("hist") or [])][-20:],
-    # 沪深300 量比曲线（近 20 日，含当日）
-    "lb": ([x for x in (out["indices"][1].get("lbSer") or [])][-20:]
-           if len(out["indices"]) > 1 else []),
-}
-for k in ("hs300", "bond", "cnh", "gc", "lb"):
-    if not out["spark"][k]:
-        out["spark"][k] = pspark.get(k) or []
-for it in out["indices"]:
-    it.pop("hist", None)
-    it.pop("lbSer", None)
-if out.get("bond"):
-    out["bond"].pop("hist", None)
-if out.get("usdcnh"):
-    out["usdcnh"].pop("hist", None)
-if out.get("gc007"):
-    out["gc007"].pop("hist", None)
+# ---------- 14. 恒生指数 ----------
+def fetch_hsi():
+    kl = safe("hsi-tx", lambda: kline_tencent("hkHSI", 90), []) or []
+    if len(kl) < 21:
+        raise RuntimeError("hsi insufficient")
+    ser = [{"d": x["d"], "c": x["c"]} for x in kl]
+    chg20 = round((ser[-1]["c"] - ser[-21]["c"]) / ser[-21]["c"] * 100, 2)
+    return {"value": round(ser[-1]["c"], 2), "chg20": chg20, "hist": ser[-40:]}
 
-out["stale"] = stale
 
-# ---------- 写盘 ----------
-with open(LATEST, "w", encoding="utf-8") as f:
-    json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+# ---------- 15. 宽基 ETF 份额 ----------
 
-hfile = os.path.join(HIST, out["tradeDate"] + ".json")
-with open(hfile, "w", encoding="utf-8") as f:
-    json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
 
-# 历史日期清单，供页面日期选择器使用
-dates = sorted({os.path.basename(f)[:-5] for f in glob.glob(os.path.join(HIST, "*.json"))
-                if len(os.path.basename(f)) == len("2000-01-01.json")}, reverse=True)
-with open(os.path.join(DATA, "index.json"), "w", encoding="utf-8") as f:
-    json.dump({"latest": out["tradeDate"], "dates": dates, "count": len(dates)},
-              f, ensure_ascii=False, separators=(",", ":"))
 
-print(json.dumps({k: out.get(k) for k in
-                  ("tradeDate", "hs300pe", "pePct", "peSamples", "erp", "yields", "stale")},
-                 ensure_ascii=False))
-print("written -> %s , %s" % (LATEST, hfile), file=sys.stderr)
+ETF_SSE_CACHE = os.path.join(DATA, "etf_share_sse.json")
+ETF_SZSE_CACHE = os.path.join(DATA, "etf_share_szse.json")
+
+def _sse_share_for(date_str):
+    u = ("https://query.sse.com.cn/commonQuery.do?isPagination=true"
+         "&pageHelp.pageSize=10000&pageHelp.pageNo=1&pageHelp.beginPage=1"
+         "&pageHelp.cacheSize=1&pageHelp.endPage=1"
+         "&sqlId=COMMON_SSE_ZQPZ_ETFZL_XXPL_ETFGM_SEARCH_L"
+         "&STAT_DATE=" + date_str)
+    h = dict(HDR); h["Referer"] = "https://www.sse.com.cn/"
+    req = urllib.request.Request(u, headers=h)
+    with urllib.request.urlopen(req, timeout=20, context=CTX) as r:
+        j = json.loads(r.read().decode("utf-8", "ignore"))
+    return j.get("result") or []
+
+
+def _fetch_sse_share():
+    """上交所 ETF 份额 T+1 发布，从 TD 往前试到有数据为止。
+    返回 (cur, used_date)。"""
+    import datetime
+    d0 = datetime.date.fromisoformat(TD)
+    rows = []
+    used_date = None
+    for back in range(0, 6):
+        ds = (d0 - datetime.timedelta(days=back)).isoformat()
+        try:
+            rows = _sse_share_for(ds)
+        except Exception:
+            rows = []
+        if rows:
+            used_date = ds
+            break
+    if not rows:
+        return {}, None
+    want = {c for c in ETF_LIST if c.startswith("5")}
+    cur = {}
+    for r in rows:
+        code = str(r.get("SEC_CODE") or "").strip()
+        vol = r.get("TOT_VOL")
+        if isinstance(vol, str):
+            vol = vol.replace(",", "").strip()
+        try:
+            vol = float(vol)
+        except Exception:
+            continue
+        if code in want and vol > 0:
+            cur[code] = vol
+    return cur, used_date
+
+
+def _fetch_szse_share():
+    import urllib.parse
+    from io import BytesIO
+    u = "https://fund.szse.cn/api/report/ShowReport"
+    params = {"SHOWTYPE": "xlsx", "CATALOGID": "1000_lf", "TABKEY": "tab1",
+              "random": "0.07610353191740105"}
+    url = u + "?" + urllib.parse.urlencode(params)
+    h = dict(HDR); h["Referer"] = "https://fund.szse.cn/marketdata/fundslist/index.html"
+    req = urllib.request.Request(url, headers=h)
+    with urllib.request.urlopen(req, timeout=25, context=CTX) as r:
+        b = r.read()
+    import pandas as pd
+    df = pd.read_excel(BytesIO(b), engine="openpyxl", dtype={"基金代码": str})
+    want = {c for c in ETF_LIST if c.startswith("1") or c.startswith("16")}
+    cur = {}
+    for _, row in df.iterrows():
+        code = str(row.get("基金代码") or "").strip()
+        if code not in want:
+            continue
+        v = row.get("当前规模(份)")
+        if isinstance(v, str):
+            v = v.replace(",", "")
+        try:
+            v = float(v)
+        except Exception:
+            continue
+        if v > 0:
+            cur[code] = v
+    return cur
+
+
+def _update_cache(path, cur, date_key=None):
+    hist = {}
+    if os.path.exists(path):
+        try:
+            with open(path, encoding="utf-8") as f:
+                hist = json.load(f) or {}
+        except Exception:
+            hist = {}
+    hist[date_key or TD] = cur
+    keys = sorted(hist.keys())[-30:]
+    hist = {k: hist[k] for k in keys}
+    try:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(hist, f, ensure_ascii=False, separators=(",", ":"))
+    except Exception:
+        pass
+    return hist
+
+
+def fetch_etf_share():
+    cur_sse, cur_szse = {}, {}
+    sse_date = None
+    try:
+        cur_sse, sse_date = _fetch_sse_share()
+    except Exception as e:
+        print("  ! SSE ETF share: %s" % e, file=sys.stderr)
+    try:
+        cur_szse = _fetch_szse_share()
+    except Exception as e:
+        print("  ! SZSE ETF share: %s" % e, file=sys.stderr)
+    if not cur_sse and not cur_szse:
+        raise RuntimeError("etf share empty both sse/szse")
+
+    hist_sse = _update_cache(ETF_SSE_CACHE, cur_sse, sse_date) if cur_sse else {}
+    hist_szse = _update_cache(ETF_SZSE_CACHE, cur_szse) if cur_szse else {}
+
+    def calc_chg20(hist, cur):
+        keys = sorted(hist.keys())
+        if len(keys) < 21:
+            return None, 0
+        base = hist[keys[-21]]
+        rates, weights = [], []
+        for code, v in cur.items():
+            if code in base and base[code] > 0:
+                rates.append((v - base[code]) / base[code] * 100)
+                weights.append(v)
+        if not rates:
+            return None, 0
+        wsum = sum(weights) or 1
+        return round(sum(r * w for r, w in zip(rates, weights)) / wsum, 2), len(rates)
+
+    chg_sse, n_sse = calc_chg20(hist_sse, cur_sse) if cur_sse else (None, 0)
+    chg_szse, n_szse = calc_chg20(hist_szse, cur_szse) if cur_szse else (None, 0)
+
+    parts = []
+    if chg_sse is not None and n_sse:
+        parts.append((chg_sse, sum(cur_sse.values())))
+    if chg_szse is not None and n_szse:
+        parts.append((chg_szse, sum(cur_szse.values())))
+    if parts:
+        wsum = sum(w for _, w in parts) or 1
+        chg20 = round(sum(c * w for c, w in parts) / wsum, 2)
+    else:
+        chg20 = None
+    return {"chg20": chg20,
+            "count": (n_sse + n_szse) if (n_sse or n_szse) else (len(cur_sse) + len(cur_szse)),
+            "date": TD,
+            "sse": {"n": len(cur_sse), "histDays": len(hist_sse), "chg20": chg_sse},
+            "szse": {"n": len(cur_szse), "histDays": len(hist_szse), "chg20": chg_szse}}
+
+def gdp_latest(td=None):
+    """取"不晚于 td 的最近一个季度"的 GDP；td 为空时取序列最后一条。
+
+    必须按 td 对齐：gdp.json 里可能有尚未到期的季度（如 2026-12-31），
+    直接取最后一条会把未来季度值当成当日值，历史记录随即失真。
+    """
+    if not os.path.exists(GDP_FILE):
+        return None
+    try:
+        with open(GDP_FILE, encoding="utf-8") as f:
+            d = json.load(f)
+        rows = d.get("data") or []
+        if not rows:
+            return None
+        rows.sort(key=lambda x: x["date"])
+        if not td:
+            return rows[-1]
+        import bisect
+        keys = [x["date"] for x in rows]
+        i = bisect.bisect_right(keys, td) - 1
+        return rows[i] if i >= 0 else None
+    except Exception:
+        return None
+
+
+# >>> GDP 季度触发与落盘
+def _load_gdp():
+    if not os.path.exists(GDP_FILE):
+        return []
+    try:
+        with open(GDP_FILE, encoding="utf-8") as f:
+            return (json.load(f).get("data")) or []
+    except Exception:
+        return []
+
+
+def _save_gdp(rows):
+    rows = sorted(rows, key=lambda x: x["date"])
+    with open(GDP_FILE, "w", encoding="utf-8") as f:
+        json.dump({"data": rows, "src": "eastmoney",
+                   "updated": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")},
+                  f, ensure_ascii=False, indent=1)
+
+
+def ensure_gdp(td, rebuild=False):
+    """季度触发：每进入新季度，检查"上一季度"的 GDP 是否已取到，已取到就跳过；
+    未取到则抓一次东财季度序列，把缺失/未标来源的季度补录进 data/gdp.json。
+
+    - 只认带 src 来源标记（或 manual:true）的条目为"已取到"；纯手填预测值会被
+      东财真值覆盖，避免用预测值当分母。
+    - 只补录"季度末日期 ≤ td"的季度，不写入未来季度。
+    - --rebuild-gdp：忽略判断，用东财序列整条重建 gdp.json。
+    返回 {'action','quarter','added','updated','total'}。
+    """
+    rows = _load_gdp()
+    need = gdp_need_quarter(rows, td)
+
+    if rebuild:
+        got = fetch_gdp_series()
+        if not got:
+            print("  GDP 抓取为空，保留原 gdp.json", file=sys.stderr)
+            return {"action": "fail", "quarter": None, "added": 0, "updated": 0,
+                    "total": len(rows)}
+        new = [{"date": x["date"], "quarter": x["quarter"], "gdp": x["ttm"],
+                "cum": x["cum"], "q": x["q"], "ttm": x["ttm"], "yoy": x["yoy"],
+                "src": "eastmoney"} for x in got if x["ttm"] is not None and x["date"] <= td]
+        _save_gdp(new)
+        return {"action": "rebuild", "quarter": need, "added": len(new),
+                "updated": 0, "total": len(new)}
+
+    if not need:
+        return {"action": "skip", "quarter": None, "added": 0, "updated": 0,
+                "total": len(rows)}
+
+    got = fetch_gdp_series()
+    if not got:
+        print("  GDP 抓取为空，本次不补录（下个交易日再试）", file=sys.stderr)
+        return {"action": "fail", "quarter": need, "added": 0, "updated": 0,
+                "total": len(rows)}
+
+    idx = {x["date"]: i for i, x in enumerate(rows)}
+    added = updated = 0
+    for x in got:
+        if x["ttm"] is None or x["date"] > td:
+            continue
+        item = {"date": x["date"], "quarter": x["quarter"], "gdp": x["ttm"],
+                "cum": x["cum"], "q": x["q"], "ttm": x["ttm"], "yoy": x["yoy"],
+                "src": "eastmoney"}
+        i = idx.get(x["date"])
+        if i is None:
+            rows.append(item)
+            idx[x["date"]] = len(rows) - 1
+            added += 1
+        elif not (rows[i].get("src") or rows[i].get("manual")):
+            rows[i] = item
+            updated += 1
+    if added or updated:
+        _save_gdp(rows)
+    return {"action": "fetch", "quarter": need, "added": added,
+            "updated": updated, "total": len(rows)}
+# <<< GDP 季度触发与落盘
+
+def fetch_mktcap_gdp():
+    total = int(str(http_text(
+        "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/"
+        "Market_Center.getHQNodeStockCount?node=hs_a",
+        ref="https://finance.sina.com.cn")).strip().strip('"'))
+    pages = (total + 99) // 100
+
+    def pg(p):
+        u = ("https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/"
+             "Market_Center.getHQNodeData?page=%d&num=100&sort=symbol&asc=1"
+             "&node=hs_a&symbol=&_s_r_a=page" % p)
+        try:
+            s = http_text(u, ref="https://finance.sina.com.cn")
+            if s.strip().startswith("["):
+                return json.loads(s)
+        except Exception:
+            pass
+        return []
+
+    rows = []
+    with ThreadPoolExecutor(max_workers=5) as ex:
+        for d in ex.map(pg, range(1, pages + 1)):
+            rows.extend(d)
+    total_mv_wan = sum(float(r.get("mktcap") or 0) for r in rows)
+    total_mv = total_mv_wan * 1e4
+    g = gdp_latest(TD)
+    if not g or not g.get("gdp"):
+        raise RuntimeError("gdp missing")
+    gdp_yi = g["gdp"]
+    ratio = round(total_mv / 1e8 / gdp_yi * 100, 2)
+    return {"totalMv": round(total_mv / 1e12, 2), "gdp": gdp_yi,
+            "gdpDate": g["date"], "ratio": ratio}
+
+
+# ---------- 17. 稳定资金（季度缓存） ----------
+def quarter_of(d):
+    y, m = int(d[:4]), int(d[5:7])
+    if m <= 3: return f"{y-1}-12-31"
+    if m <= 6: return f"{y}-03-31"
+    if m <= 9: return f"{y}-06-30"
+    return f"{y}-09-30"
+
+
+def stable_cached():
+    if not os.path.exists(STABLE_FILE):
+        return None
+    try:
+        with open(STABLE_FILE, encoding="utf-8") as f:
+            d = json.load(f)
+        return d if d.get("quarter") else None
+    except Exception:
+        return None
+
+# stock_list 已迁至 sources.py
+
+def fetch_stable_fund_quarter(quarter):
+    # [patch_stable_series_source] 改为按报告期取数：一次扫描得到全部季序列，口径见 sources.sf_series_all
+    return fetch_sf_quarter(quarter)
+
+
+def _stable_fund_scan_sina(quarter):
+    """（旧实现，保留备查）遍历全A前十大股东，汇总汇金/证金“在场”家数。"""
+    syms = safe("syms", stock_list, []) or []
+    print("  稳定资金：首次进入本季，将遍历 %d 只股票（并发 8，约 10-15 分钟；期间无输出属正常，"
+          "急跑可加 --skip-stable）" % len(syms), file=sys.stderr, flush=True)
+
+    def one(sym):
+        code = sym[2:] if sym[:2] in ("sh", "sz") else sym
+        try:
+            u = ("https://vip.stock.finance.sina.com.cn/corp/go.php/vCI_StockHolder/"
+                 "stockid/%s.phtml" % code)
+            t = http_text(u, ref="https://finance.sina.com.cn", tries=1, timeout=8)
+            if "中央汇金" in t or "中国证券金融" in t:
+                return 1
+        except Exception:
+            pass
+        return 0
+
+    hit = 0
+    done = 0
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        for r in ex.map(one, syms):
+            hit += r
+            done += 1
+            if done % 500 == 0:
+                print("  stableFund %d/%d hit=%d" % (done, len(syms), hit), file=sys.stderr)
+    return {"quarter": quarter, "hit": hit, "shares": float(hit),
+            "ts": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
+
+
+def fetch_stable_fund(force=False):
+    # [patch_stable_series_source] 稳定资金：按报告期取“汇金/证金在场家数”，一次扫描得到全部季序列。
+    # 闸门：只在季报法定截止日 +2 天后才扫新季，避免滞后窗口里每天重扫。
+    q = sf_avail_quarter(TD)
+    cached = stable_cached()
+    if not force and cached and cached.get("quarter") and str(cached.get("quarter")) >= str(q or ""):
+        return {k: cached.get(k) for k in ("quarter", "hit", "shares", "ts")}
+    r = fetch_stable_fund_quarter(q)
+    if r:
+        return r
+    if cached and cached.get("quarter"):
+        print("  stableFund：%s 季尚未取到，沿用 %s" % (q, cached.get("quarter")),
+              file=sys.stderr, flush=True)
+        return {k: cached.get(k) for k in ("quarter", "hit", "shares", "ts")}
+    return None
+
+
+def _sf_q_num(q):
+    # 'YYYY-MM-DD' 季末 -> 绝对季序号（季末月份只可能是 3/6/9/12）
+    y, m = int(q[:4]), int(q[5:7])
+    return y * 4 + {3: 1, 6: 2, 9: 3, 12: 4}.get(m, 0)
+
+
+def _sf_q_str(n):
+    y, k = (n - 1) // 4, (n - 1) % 4 + 1
+    return "%d-%s" % (y, {1: "03-31", 2: "06-30", 3: "09-30", 4: "12-31"}[k])
+
+
+def _sf_quarter_back(q, k):
+    # q 往前 k 个季末，返回 'YYYY-MM-DD'
+    return _sf_q_str(_sf_q_num(q) - k)
+
+
+def _sf_quarter_hit(pq):
+    # 从 history 各日记录里找指定季末的 stableFund.hit（每天只存本季单点，同季取最新那天）
+    try:
+        for f in sorted(glob.glob(os.path.join(HIST, "*.json")), reverse=True):
+            try:
+                with open(f, encoding="utf-8") as fh:
+                    obj = json.load(fh)
+                sf = obj.get("stableFund")
+                if isinstance(sf, dict) and sf.get("quarter") == pq and isinstance(sf.get("hit"), (int, float)):
+                    return sf["hit"]
+            except Exception:
+                continue
+    except Exception:
+        pass
+    return None
+
+
+def _prev_quarter_hit(q):
+    # 从 history 找上一季 stableFund.hit。q 形如 'YYYY-MM-DD'（季末）
+    return _sf_quarter_hit(_sf_quarter_back(q, 1))
+
+
+def _build_sf_hist(q, cached):
+    # 稳定资金季序列（不含本季），按季升序、全量保留（供页面回看任意历史日的当季与前两季）。
+    # 来源：① 单独数据文件 data/stable_fund.json 里已有的 hist；② 该文件里已过季的当季结转；
+    #      ③ history 各日记录兜底补最近 3 季。数据侧只存 hit，方向由页面现算。
+    seq = {}
+    if isinstance(cached, dict):
+        for it in (cached.get("hist") or []):
+            if isinstance(it, dict) and it.get("quarter") and isinstance(it.get("hit"), (int, float)):
+                seq[str(it["quarter"])] = it["hit"]
+        cq = cached.get("quarter")
+        if cq and str(cq) != str(q) and isinstance(cached.get("hit"), (int, float)):
+            seq[str(cq)] = cached["hit"]
+    for kk, vv in sf_series_cached().items():
+        if isinstance(vv, (int, float)) and kk not in seq:
+            seq[kk] = vv
+    for k in (1, 2, 3):
+        pq = _sf_quarter_back(q, k)
+        if pq not in seq:
+            _h = _sf_quarter_hit(pq)
+            if isinstance(_h, (int, float)):
+                seq[pq] = _h
+    return [{"quarter": kk, "hit": seq[kk]} for kk in sorted(seq) if kk < str(q)]
+
+
+# ---------- 18. 等权 PE 分位（全A PE 中位数） ----------
+def fetch_eq_pe():
+    try:
+        r = fetch_eq_pe_latest()
+        if not r.get("date"):
+            r["date"] = TD
+        return r
+    except Exception as e:
+        print("  ! akshare stock_a_ttm_lyr 失败: %s，回退新浪" % e, file=sys.stderr)
+    total = int(str(http_text(
+        "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/"
+        "Market_Center.getHQNodeStockCount?node=hs_a",
+        ref="https://finance.sina.com.cn")).strip().strip('"'))
+    pages = (total + 99) // 100
+
+    def pg(p):
+        u = ("https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/"
+             "Market_Center.getHQNodeData?page=%d&num=100&sort=symbol&asc=1"
+             "&node=hs_a&symbol=&_s_r_a=page" % p)
+        try:
+            s = http_text(u, ref="https://finance.sina.com.cn")
+            if s.strip().startswith("["):
+                return json.loads(s)
+        except Exception:
+            pass
+        return []
+
+    rows = []
+    with ThreadPoolExecutor(max_workers=5) as ex:
+        for d in ex.map(pg, range(1, pages + 1)):
+            rows.extend(d)
+    pes = []
+    for r in rows:
+        try:
+            v = float(r.get("per"))
+            if 0 < v < 300:
+                pes.append(v)
+        except Exception:
+            continue
+    if len(pes) < 100:
+        raise RuntimeError("eq pe insufficient")
+    pes.sort()
+    mid = pes[len(pes) // 2]
+    return {"median": round(mid, 2), "count": len(pes), "date": TD, "peSrc": schema.EQPE_SRC_SINA}
+
+# ---------- 模块级状态占位 ----------
+# 由 main() 在运行时填充；保留占位是为了让本模块可被 import / 单独调用取数函数，
+# 同时保证 import 期间不产生任何网络请求与文件写入。
+PREV = {}
+stale = []
+FORCE_STABLE = False
+FORCE_MODE = False
+TEST_MODE = False
+out = {}
+TD = None
+FACTOR = 1.0
+indices = []
+
+
+def main():
+    global TEST_MODE, PREV, stale, FORCE_STABLE, FORCE_MODE, out, TD, FACTOR, indices
+    TEST_MODE = "--test" in sys.argv
+    FORCE_MODE = "--force" in sys.argv
+    os.makedirs(HIST, exist_ok=True)
+
+    # 时间门（最前）：盘后 16:00 后且工作日才继续，否则直接退出不抓数据
+    import datetime as _dt
+    now_cn = _dt.datetime.now(_dt.timezone.utc) + _dt.timedelta(hours=8)
+    today_cn = now_cn.date().isoformat()
+    is_weekday = now_cn.weekday() < 5
+    is_after_close = is_weekday and now_cn.hour >= 16
+    if not is_after_close and not TEST_MODE and not FORCE_MODE:
+        print("时间门：now=%s weekday=%s hour=%d，非盘后（需工作日 16:00 后），直接退出"
+              % (now_cn.strftime("%Y-%m-%d %H:%M"), is_weekday, now_cn.hour), file=sys.stderr)
+        sys.exit(0)
+    if TEST_MODE:
+        print("TEST_MODE：忽略时间门，全部执行，不写正式数据", file=sys.stderr)
+    elif FORCE_MODE:
+        print("FORCE_MODE：忽略时间门，按最近交易日执行并写盘（当前非盘后，数据为最近一次收盘快照）", file=sys.stderr)
+
+    # PREV：读 history 最新 + fetch_daily 最新合并（不再读 latest.json）
+    PREV = {}
+    try:
+        hfiles = sorted(glob.glob(os.path.join(HIST, "*.json")), reverse=True)
+        if hfiles:
+            with open(hfiles[0], encoding="utf-8") as f:
+                PREV = json.load(f)
+            # 用 fetch_daily 最新的独有键覆盖/补
+            fd_dir = os.path.join(DATA, "fetch_daily")
+            fdfiles = sorted(glob.glob(os.path.join(fd_dir, "*.json")), reverse=True)
+            if fdfiles:
+                with open(fdfiles[0], encoding="utf-8") as f:
+                    fd = json.load(f)
+                for k in ("dr007", "shibor1y", "etfShare", "mktCapGdp", "stableFund", "eqPe", "hsi"):
+                    if fd.get(k) is not None:
+                        PREV[k] = fd[k]
+    except Exception:
+        PREV = {}
+
+    stale = []
+    FORCE_STABLE = "--force-stable" in sys.argv
+
+
+    out = {}
+    out["ts"] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+
+    indices = safe("indices/tencent", idx_tencent) or safe("indices/eastmoney", idx_eastmoney)
+
+    if not indices:
+        if PREV.get("indices"):
+            indices = PREV["indices"]
+            stale.append("indices")
+            print("  指数全部失败，沿用上一份 %s" % PREV.get("tradeDate"), file=sys.stderr)
+        else:
+            print("指数一个都没取到且无历史可沿用，放弃写入", file=sys.stderr)
+            sys.exit(1)
+
+    kl300 = safe("kline300t", lambda: kline_tencent("sh000300", 3), []) or \
+            safe("kline300s", lambda: kline_sina("sh000300", 3), [])
+    out["tradeDate"] = (kl300[-1]["d"] if kl300 else
+                        PREV.get("tradeDate") or datetime.date.today().isoformat())
+    TD = out["tradeDate"]
+
+    # tradeDate 必须等于今天（北京时间），否则不写盘直接退出
+    if out.get("tradeDate") != today_cn and not TEST_MODE and not FORCE_MODE:
+        print("时间门：tradeDate=%s != today=%s，不写盘直接退出"
+              % (out.get("tradeDate"), today_cn), file=sys.stderr)
+        sys.exit(0)
+
+
+    FACTOR = _intraday_factor()
+    for it in indices:
+        sym = next((s for s, c, _n in IDX if c == it["code"]), None)
+        kl, src = (kline(sym, it["code"]) if sym else ([], None))
+        lb = liangbi_of(kl, TD, FACTOR)
+        it["unit"] = lb.get("key")
+        it["ma20amt"] = lb.get("ma20amt")
+        it["liangbi"] = lb.get("liangbi")
+        it["liangbi5"] = lb.get("liangbi5")
+        it["ma20vol"] = lb.get("ma20vol")
+        it["lbsrc"] = src
+        it["hist"] = kl[-40:] if kl else []
+        if lb.get("ser"):
+            it["lbSer"] = lb["ser"]
+
+    out["indices"] = indices
+
+
+    br = safe("breadth/sina", breadth_sina)
+    if not br:
+        br = PREV.get("breadth")
+        stale.append("breadth")
+        print("  宽度失败，沿用上一份（可能为空）", file=sys.stderr)
+    out["breadth"] = br
+
+
+    if out.get("breadth"):
+        amt_now = out["breadth"].get("amtAll")
+        if isinstance(amt_now, (int, float)) and FACTOR != 1.0:
+            out["breadth"]["amtAll"] = round(amt_now * FACTOR, 1)
+        out["breadth"].update(breadth_liangbi(out["breadth"].get("amtAll")))
+
+
+    out["if"] = safe("if", fetch_if) or PREV.get("if")
+    if out["if"] is PREV.get("if") and out["if"]:
+        stale.append("if")
+
+    # IF 近月/次月 12 个月年化曲线（从 history 攒；不额外发请求）
+    attach_if_curve(out)
+
+
+    out["usdcnh"] = safe("usdcnh", fetch_cnh) or PREV.get("usdcnh")
+    if out["usdcnh"] is PREV.get("usdcnh") and out["usdcnh"]:
+        stale.append("usdcnh")
+
+
+    merge_cnh_history()
+
+
+    out["bond"] = safe("bond", fetch_bond) or PREV.get("bond")
+    if out["bond"] is PREV.get("bond") and out["bond"]:
+        stale.append("bond")
+
+
+    out["hs300pe"] = safe("pe", fetch_pe) or PREV.get("hs300pe")
+
+
+    out["gc007"] = safe("gc007", fetch_gc) or PREV.get("gc007")
+
+
+    out["dr007"] = safe("dr007", fetch_dr007) or PREV.get("dr007")
+    if out["dr007"] is PREV.get("dr007") and out["dr007"]:
+        stale.append("dr007")
+
+    out["shibor1y"] = safe("shibor1y", fetch_shibor_1y) or PREV.get("shibor1y")
+    if out["shibor1y"] is PREV.get("shibor1y") and out["shibor1y"]:
+        stale.append("shibor1y")
+
+    out["yields"] = safe("yields", lambda: yields_latest(fetch_yields(8))) or PREV.get("yields")
+    if out["yields"] is PREV.get("yields") and out["yields"]:
+        stale.append("yields")
+
+
+    out["pcr"] = safe("pcr", fetch_pcr) or PREV.get("pcr")
+
+    # ---- 数据/算法解耦：PCR 只落盘原始 vol/oi；3 日趋势与单日变化改由页面现算 ----
+    # （patch_pcr_front_calc.py）页面 index.html 按 history 前两个交易日算 oi3/volChg/oiChg。
+
+    def _pcr_io(obj):
+        """从 pcr 对象取 IO 的 vol/oi（兼容旧单一口径 {vol,oi}）。"""
+        if not isinstance(obj, dict):
+            return None
+        items = obj.get("items")
+        if isinstance(items, list) and items:
+            for it in items:
+                if isinstance(it, dict) and it.get("code") == "IO":
+                    return {"vol": it.get("vol"), "oi": it.get("oi"),
+                            "date": obj.get("date")}
+            return {"vol": items[0].get("vol"), "oi": items[0].get("oi"),
+                    "date": obj.get("date")}
+        if "vol" in obj or "oi" in obj:
+            return {"vol": obj.get("vol"), "oi": obj.get("oi"),
+                    "date": obj.get("date")}
+        return None
+
+    # ---- pcrPrev 逻辑改 items[IO] 比较 ----
+    def _io_key(obj):
+        io = _pcr_io(obj)
+        if not io:
+            return None
+        return (io.get("vol"), io.get("oi"), io.get("date"))
+    if out.get("pcr") and isinstance(PREV.get("pcr"), dict):
+        if _io_key(PREV["pcr"]) != _io_key(out["pcr"]):
+            out["pcrPrev"] = PREV["pcr"]
+    if not out.get("pcrPrev") and out.get("pcr"):
+        try:
+            prevs = sorted([f for f in glob.glob(os.path.join(HIST, "*.json"))
+                            if os.path.basename(f)[:10] < out.get("tradeDate", "")])
+            if prevs:
+                with open(prevs[-1], encoding="utf-8") as fh:
+                    pr = json.load(fh).get("pcr")
+                if isinstance(pr, dict) and _io_key(pr) != _io_key(out["pcr"]):
+                    out["pcrPrev"] = pr
+        except Exception:
+            pass
+
+
+    pct, nsample = pe_percentile(out.get("hs300pe"))
+    out["pePct"] = pct
+    out["peSamples"] = nsample
+
+    y = out.get("yields") or {}
+    if isinstance(out.get("hs300pe"), (int, float)) and out["hs300pe"] > 0 \
+            and isinstance(y.get("cn10y"), (int, float)):
+        out["erp"] = round(100.0 / out["hs300pe"] - y["cn10y"], 3)
+
+
+    out["hsi"] = safe("hsi", fetch_hsi) or PREV.get("hsi")
+    if out["hsi"] is PREV.get("hsi") and out["hsi"]:
+        stale.append("hsi")
+
+
+    out["etfShare"] = safe("etfShare", fetch_etf_share) or PREV.get("etfShare")
+    if out["etfShare"] is PREV.get("etfShare") and out["etfShare"]:
+        stale.append("etfShare")
+
+    out["etfFlow"] = safe("etfFlow", fetch_etf_flow) or PREV.get("etfFlow")
+    if out["etfFlow"] is PREV.get("etfFlow") and out["etfFlow"]:
+        stale.append("etfFlow")
+
+
+    _gdp = ensure_gdp(TD, rebuild="--rebuild-gdp" in sys.argv)
+    if _gdp.get("action") != "skip":
+        print("  GDP 季度补录：%s" % _gdp, file=sys.stderr)
+
+    out["mktCapGdp"] = safe("mktCapGdp", fetch_mktcap_gdp) or PREV.get("mktCapGdp")
+    if out["mktCapGdp"] is PREV.get("mktCapGdp") and out["mktCapGdp"]:
+        stale.append("mktCapGdp")
+
+
+    # 稳定资金：数据 / 算法解耦
+    #   · 单独数据文件 data/stable_fund.json = 本季单点 + 季序列 hist（供页面现算方向）
+    #   · 当日记录只留本季单点，不写季序列、不写任何算出来的字段（chg 已去掉）
+    _SF_PT = ("quarter", "hit", "shares", "ts")
+    if "--skip-stable" in sys.argv:
+        out["stableFund"] = PREV.get("stableFund") or out.get("stableFund")
+        print("  stableFund：--skip-stable 已跳过全量遍历（沿用历史）", file=sys.stderr, flush=True)
+    else:
+        out["stableFund"] = safe("stableFund", lambda: fetch_stable_fund(FORCE_STABLE))
+    if not isinstance(out["stableFund"], dict) or not out["stableFund"].get("quarter"):
+        out["stableFund"] = PREV.get("stableFund")
+        if out["stableFund"]:
+            stale.append("stableFund")
+    if isinstance(out["stableFund"], dict):
+        _sf_hist = []
+        try:
+            _sf_hist = _build_sf_hist(out["stableFund"].get("quarter") or quarter_of(TD), stable_cached())
+        except Exception:
+            _sf_hist = []
+        try:
+            _payload = {k: out["stableFund"].get(k) for k in _SF_PT}
+            _payload["hist"] = _sf_hist
+            with open(STABLE_FILE, "w", encoding="utf-8") as f:
+                json.dump(_payload, f, ensure_ascii=False, separators=(",", ":"))
+        except Exception:
+            pass
+        out["stableFund"] = {k: out["stableFund"].get(k) for k in _SF_PT}
+
+
+    out["eqPe"] = safe("eqPe", fetch_eq_pe) or PREV.get("eqPe")
+    if isinstance(out["eqPe"], dict):
+        if out["eqPe"].get("peSrc") != "akshare" or not isinstance(out["eqPe"].get("pct"), (int, float)):
+            epct, _en = eq_pe_percentile(out["eqPe"].get("median"))
+            if epct is not None:
+                out["eqPe"]["pct"] = epct
+                out["eqPe"].setdefault("pct10y", epct)
+    if out["eqPe"] is PREV.get("eqPe") and out["eqPe"]:
+        stale.append("eqPe")
+
+    # 股债利差（全市场加权PE倒数 − 10Y，bls2 轨道用）
+    try:
+        yv = out.get("yields") or {}
+        if isinstance(yv.get("cn10y"), (int, float)) and isinstance(out.get("eqPe"), dict) and out["eqPe"].get("median"):
+            med = out["eqPe"]["median"]
+            if med > 0:
+                erp_val = round(100.0 / med - yv["cn10y"], 3)
+                erp_hist = []
+                # 从 history 攒 mktErp 历史
+                for f in sorted(glob.glob(os.path.join(HIST, "*.json")))[-400:]:
+                    try:
+                        with open(f, encoding="utf-8") as fh:
+                            e = (json.load(fh).get("mktErp") or {}).get("value")
+                        if isinstance(e, (int, float)):
+                            erp_hist.append(e)
+                    except Exception:
+                        pass
+                if not erp_hist or erp_hist[-1] != erp_val:
+                    erp_hist.append(erp_val)
+                out["mktErp"] = {"value": erp_val, "date": out.get("tradeDate"),
+                                 "erpSrc": "median_approx",
+                                 "peDate": (out.get("eqPe") or {}).get("date"),
+                                 "yieldDate": yv.get("date")}
+                out["mktErpHist"] = erp_hist[-120:]
+            else:
+                out["mktErp"] = PREV.get("mktErp")
+                out["mktErpHist"] = PREV.get("mktErpHist") or []
+        else:
+            out["mktErp"] = PREV.get("mktErp")
+            out["mktErpHist"] = PREV.get("mktErpHist") or []
+    except Exception as e:
+        print("  ! mktErp: %s" % e, file=sys.stderr)
+        out["mktErp"] = PREV.get("mktErp")
+        out["mktErpHist"] = PREV.get("mktErpHist") or []
+
+    # omo：央行公开市场操作净投放/净回笼（B 组辅助）。取得到用当日值；
+    # 取不到沿用 PREV 并标 stale，绝不硬造。
+    _omo = safe("omo", fetch_omo)
+    if isinstance(_omo, dict) and isinstance(_omo.get("net"), (int, float)):
+        out["omo"] = _omo
+    else:
+        out["omo"] = PREV.get("omo") or {"date": out.get("tradeDate"), "inject": None,
+                                         "redeem": None, "net": None}
+        # 仅当 PREV 本身带数值（确实沿用了上一日的真实值）才标 stale；
+        # PREV 是占位 null 时不算"沿用"，否则页面会误显"沿用前值"。
+        if isinstance((PREV.get("omo") or {}).get("net"), (int, float)):
+            stale.append("omo")
+
+    # cnhHibor：离岸人民币 1 周拆息（C 组辅助）。口径为香港银行同业拆借市场 CNH，
+    # 数据本身滞后 1~2 个交易日，故其 date 可能早于 tradeDate，属正常。
+    _cb = safe("cnhHibor", fetch_cnh_hibor)
+    if isinstance(_cb, dict) and isinstance(_cb.get("value"), (int, float)):
+        out["cnhHibor"] = _cb
+    else:
+        out["cnhHibor"] = PREV.get("cnhHibor") or {"date": out.get("tradeDate"),
+                                                   "term": "1周", "value": None}
+        if isinstance((PREV.get("cnhHibor") or {}).get("value"), (int, float)):
+            stale.append("cnhHibor")
+
+
+    # ---------- 19. 迷你走势 ----------
+    pspark = PREV.get("spark") or {}
+    out["spark"] = {
+        "hs300": [x["c"] for x in (out["indices"][1].get("hist") or [])][-20:]
+        if len(out["indices"]) > 1 else [],
+        "bond": [x["c"] for x in ((out.get("bond") or {}).get("hist") or [])][-20:],
+        "cnh": [x["c"] for x in ((out.get("usdcnh") or {}).get("hist") or [])][-20:],
+        "gc": [x["c"] for x in ((out.get("gc007") or {}).get("hist") or [])][-20:],
+        "lb": ([x for x in (out["indices"][1].get("lbSer") or [])][-20:]
+               if len(out["indices"]) > 1 else []),
+        "hsi": [x["c"] for x in ((out.get("hsi") or {}).get("hist") or [])][-20:],
+    }
+    for k in schema.SPARK_KEYS_FETCH:
+        if not out["spark"][k]:
+            out["spark"][k] = pspark.get(k) or []
+    # 写盘前剥除中间字段（规则集中在 schema.INTERNAL_ONLY_FIELDS）
+    schema.strip_internal(out)
+
+    out["stale"] = stale
+
+    if TEST_MODE:
+        tfile = os.path.join(DATA, "test_output.json")
+        with open(tfile, "w", encoding="utf-8") as f:
+            json.dump(out, f, ensure_ascii=False, indent=2, separators=(",", ":"))
+        print("TEST_MODE：已写 %s（不写 history/fetch_daily/index）" % tfile, file=sys.stderr)
+        return out
+
+    hfile = os.path.join(HIST, out["tradeDate"] + ".json")
+    with open(hfile, "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+
+    # 单独保存一份 fetch 每日快照，backfill 不碰
+    fetch_daily_dir = os.path.join(DATA, "fetch_daily")
+    os.makedirs(fetch_daily_dir, exist_ok=True)
+    fdfile = os.path.join(fetch_daily_dir, out["tradeDate"] + ".json")
+    with open(fdfile, "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+
+    dates = sorted({os.path.basename(f)[:-5] for f in glob.glob(os.path.join(HIST, "*.json"))
+                    if len(os.path.basename(f)) == len("2000-01-01.json")}, reverse=True)
+    with open(os.path.join(DATA, "index.json"), "w", encoding="utf-8") as f:
+        json.dump({"latest": out["tradeDate"], "dates": dates, "count": len(dates)},
+                  f, ensure_ascii=False, separators=(",", ":"))
+
+    print(json.dumps({k: bool(out.get(k)) for k in
+                      ("hsi", "etfShare", "mktCapGdp", "stableFund", "eqPe")},
+                     ensure_ascii=False))
+    print(json.dumps({k: out.get(k) for k in
+                      ("tradeDate", "hs300pe", "pePct", "peSamples", "erp", "yields", "stale")},
+                     ensure_ascii=False))
+    print("written -> %s , %s" % (hfile, fdfile), file=sys.stderr)
+    return out
+
+
+
+if __name__ == "__main__":
+    main()
