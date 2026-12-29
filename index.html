@@ -162,7 +162,7 @@ select option{background:#141c28;color:#dce6f5}
     <div class="card lights-card">
       <div class="two">
         <div class="kv"><div class="k">全市场成交额（亿元）</div><div class="v" id="kAmt">--</div></div>
-        <div class="kv"><div class="k">量比（沪深300 · 20日 / 5日）</div><div class="v" id="kLb">--</div></div>
+        <div class="kv"><div class="k">全A量比 · 页面现算 ｜ 指数量比 20日/5日</div><div class="v" id="kLb">--</div></div>
       </div>
       <div>
         <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--dim2);margin-bottom:2px">
@@ -733,7 +733,8 @@ function compute(){
   /* 广度组综合结论：广度 + 额价差 + 阿姆士 的不同组合 → 一条评估结论 */
   const breadthGroup = breadthVerdict(b.upRatio, spreadPP, b.trin, extreme);
   const idx300 = (s.indices && s.indices[1]) ? s.indices[1] : null;
-  const liangbi = idx300 && typeof idx300.liangbi==='number' ? idx300.liangbi : null;
+  LB.sync(); const bAll = state.snap.breadth||{};
+  const liangbi = (bAll.liangbiSrc==='页面现算' && typeof bAll.liangbi==='number') ? bAll.liangbi : (idx300 && typeof idx300.liangbi==='number' ? idx300.liangbi : null);
   const liangbi5 = idx300 && typeof idx300.liangbi5==='number' ? idx300.liangbi5 : null;
   const upRatio = b.upRatio;
 
@@ -1042,6 +1043,42 @@ function renderVol(R){
       <div class="note">额价差、阿姆士都是广度和涨额占比推出来的同组证据，计数时同组只算一票（独立性检验）；本页广度组的方向取三参数组合结论、不单看广度。三票＝①广度组 ②量比×广度 ③PCR。本页只逐票输出方向，不生成买卖结论（原文未给确认阈值）。窗口：短期指标有效期几天到两周，超过窗口会均值回归，需与中期层相位匹配。</div></div>`;
   $('#volBadge').outerHTML = badge(R.vol.state, `波动·${R.vol.txt}`).replace('class="badge','id="volBadge" class="badge');
 }
+/* ===================== 全A量比 · 页面现算（backfill.py 第621-627行同算法） =====================
+   数据只来自“已经下载好的”：state.dates + ./data/history/<日>.json 里的 breadth.amtAll
+   算法：当前查看日之前最多 20 个有 amtAll 的历史日求均值；不足 10 天不写（显示样本不足）
+   结果只放内存（写进 state.snap.breadth 供顶底 C1/E4 用），不写回任何数据文件、不联网算量比 */
+const LB={ _c:{}, src:"读取中…", W:21, _v:0, rdy:false,
+  clear(){ this._c={}; this._v++; this.rdy=false; },
+  async ensure(){ const D=(state.dates||[]); if(D.length<2){ this.src="无日期清单"; return; }
+    const i = state.viewDate ? D.indexOf(state.viewDate) : 0; if(i<0) return;
+    const need=[]; for(let k=Math.max(0,i-1); k>=Math.max(0,i-this.W+1); k--) if(this._c[D[k]]===undefined) need.push(D[k]);
+    if(!need.length){ this.rdy=true; return; } const my=this._v; let p=0;
+    await Promise.all([1,2,3,4,5,6,7,8].map(async()=>{ while(this._v===my && p<need.length){ const d=need[p++];
+      try{ const j=await fetchJSON('./data/history/'+d+'.json'); this._c[d]=(j&&j.breadth&&+j.breadth.amtAll>0)?+j.breadth.amtAll:null; }
+      catch(e){ this._c[d]=null; } } })); if(this._v===my) this.rdy=true; },
+  calc(){ const D=(state.dates||[]); if(D.length<2) return null;
+    const i = state.viewDate ? D.indexOf(state.viewDate) : 0; if(i<0) return null;
+    if(!this.rdy) return {pending:true};
+    let tA=null;
+    if(state.viewDate){ tA=(i>0)?this._c[D[i-1]]:null; }                     // 回看某历史日：用它自己当天的 amtAll
+    if(!(tA>0) && state.snap && state.snap.breadth && +state.snap.breadth.amtAll>0) tA=+state.snap.breadth.amtAll;  // 最新：用 today 的 amtAll
+    if(!(tA>0)) return null;
+    const prev=[]; for(let k=(state.viewDate?i-1:i); k>=Math.max(0,(state.viewDate?i:i+1)-this.W); k--){ const v=this._c[D[k]]; if(v>0) prev.push(v); }
+    if(prev.length<10){ this.src='样本不足('+prev.length+'天)'; return {amtAll:tA, amtMa20:null, liangbi:null, lbn:prev.length}; }
+    const ma=prev.reduce((a,b)=>a+b,0)/prev.length; this.src='页面现算·前'+prev.length+'日';
+    return {amtAll:tA, amtMa20:+ma.toFixed(1), liangbi:+(tA/ma).toFixed(2), lbn:prev.length}; },
+  /* 把现算结果合进 state.snap.breadth（仅内存），这样 compute() 里读 b.amtMa20 / b.liangbi 的顶底 C1、E4 自动用新值 */
+  sync(){ if(!state.snap) return null; const r=this.calc(); if(!r||r.pending) return r;
+    const b=state.snap.breadth=state.snap.breadth||{};
+    if(r.amtMa20!==null){ b.amtAll=r.amtAll; b.amtMa20=r.amtMa20; b.liangbi=r.liangbi; b.lbn=r.lbn; b.amtAllSrc=this.src; b.liangbiSrc=this.src; }
+    else { b.amtAll=r.amtAll; b.amtMa20=null; b.liangbi=null; b.lbn=r.lbn; b.amtAllSrc=this.src; }
+    return r; }
+};
+function LBTxt(){ const b=(state.snap&&state.snap.breadth)||{};
+  if(b.liangbiSrc==='页面现算') return '<span style="font-variant-numeric:tabular-nums">'+(+b.liangbi).toFixed(2)+'</span> <span style="font-size:11px;color:var(--dim2)">'+b.liangbiSrc+'·前'+b.lbn+'日</span>';
+  if(b.amtAllSrc==='em') return '<span style="font-size:12px;color:var(--dim2)">实时刷新中·全A额暂缺</span>';
+  return '<span style="font-size:12px;color:var(--dim2)">'+(LB.src||'读取中…')+'</span>'; }
+
 function renderHero(R){
   const dw = d => (d>0?'偏多':(d<0?'偏空':'中性'));
   const lights=[
@@ -1060,7 +1097,7 @@ function renderHero(R){
   $('#kAmt').textContent = (b.amtAll/10000).toFixed(2)+' 万亿';
   const i300 = state.snap.indices[1] || {};
   const f2 = v => (v===null||v===undefined) ? '—' : v.toFixed(2);
-  $('#kLb').textContent = f2(i300.liangbi) + ' / ' + f2(i300.liangbi5);
+  $('#kLb').innerHTML = LBTxt() + ' ｜ <span style="font-size:12px;color:var(--dim2)">指数</span> ' + f2(i300.liangbi) + ' / ' + f2(i300.liangbi5);
   $('#bUp').textContent = b.up; $('#bDn').textContent = b.down;
   $('#barUp').style.width = (b.up/b.total*100).toFixed(1)+'%';
   $('#barDn').style.width = (b.down/b.total*100).toFixed(1)+'%';
@@ -1124,7 +1161,7 @@ function renderTbm(R){
   const bd = document.getElementById('tbmBadge');
   if(bd){ bd.className = 'badge ' + (T.badgeS || 'unk'); bd.textContent = T.txt; }
 }
-function render(){ const R = compute(); renderTape(); renderEnv(R); renderStr(R); renderVol(R); renderHero(R); renderTbm(R); bindInputs(); }
+function render(){ if(!LB.rdy && (state.dates||[]).length>1){ LB.ensure().then(function(){ LB.sync(); render(); }); } const R = compute(); renderTape(); renderEnv(R); renderStr(R); renderVol(R); renderHero(R); renderTbm(R); bindInputs(); }
 function bindInputs(){
   const q = new URLSearchParams(location.search);
   const pn = k => { const v = parseFloat(q.get(k)); return (!Number.isNaN(v) && v>0 && v<10) ? v : null; };
@@ -1208,7 +1245,7 @@ async function loadHistoryAndFetch(d){
   return merged;
 }
 async function loadData(date){
-  state.viewDate = date || null; state.prevSnap = null; state.phaseHist = []; state.pcrHist = []; let ok = false;
+  state.viewDate = date || null; if(typeof LB!=='undefined') LB.clear(); state.prevSnap = null; state.phaseHist = []; state.pcrHist = []; let ok = false;
   try{
     let d = date;
     if(!d){
@@ -1266,6 +1303,9 @@ async function loadData(date){
   }catch(e){ ok = false; }
   render(); markSource(ok); setRealtimeEnabled(!date); buildDateSel(); if(date && !ok) toast('该交易日没有数据文件'); return ok;
 }
+/* 实时刷新/切日期后：全A量比立即按新 amtAll 重算 */
+try{ if(typeof LB!=='undefined'){ LB.ensure().then(function(){LB.sync(); var _e=$('#kLb'); if(_e) renderHero(compute()); }); } }catch(e){}
+
 function markSource(ok){ const el = $('#srcTxt'); if(!el) return; el.title = ''; if(state.viewDate){ el.textContent = '历史 · ' + state.viewDate + (state.src==='backfill' ? ' · 回填' : ''); el.style.color = 'var(--amber)'; return; } el.textContent = ok ? ('Actions · ' + (state.snap.tradeDate || '')) : '内嵌快照'; el.style.color = ok ? 'var(--green)' : 'var(--dim2)'; const st = state.stale || []; if(ok && st.length){ const zh = {breadth:'宽度', usdcnh:'汇率', bond:'国债', if:'期货', yields:'收益率', indices:'指数', hsi:'恒生指数', etfShare:'宽基ETF份额', stableFund:'稳定资金', eqPe:'估值位置', mktCapGdp:'市值GDP', mktErp:'股债利差', dr007:'DR007', shibor1y:'SHIBOR1Y', omo:'公开市场操作', cnhHibor:'CNH HIBOR'}; el.textContent += ' · ' + st.map(k=>zh[k]||k).join('/') + '沿用前值'; } }
 
 /* ============ 8. 启动 ============ */
