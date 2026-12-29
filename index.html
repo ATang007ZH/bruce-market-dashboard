@@ -5,69 +5,34 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>布鲁斯三层行情看板 · 环境层 / 结构层 / 波动层</title>
 <style>
-:root{
-  --bg:#080b10; --bg2:#0d121a; --card:#111823; --card2:#151d2a; --line:#1e2939;
-  --txt:#e8eef8; --dim:#8496ad; --dim2:#5f7189;
-  --red:#ff4d5e; --green:#25c97c; --amber:#f2a93b; --blue:#4c8dff; --violet:#a78bfa;
-}
+:root{--bg:#080b10;--bg2:#0d121a;--card:#111823;--card2:#151d2a;--line:#1e2939;--txt:#e8eef8;--dim:#8496ad;--dim2:#5f7189;--red:#ff4d5e;--green:#25c97c;--amber:#f2a93b;--blue:#4c8dff;--violet:#a78bfa}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{
-  background:radial-gradient(1200px 600px at 15% -10%,#132033 0%,transparent 60%),
-             radial-gradient(900px 500px at 90% 0%,#1a1526 0%,transparent 55%),var(--bg);
-  color:var(--txt);
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
-  font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;
-}
+body{background:radial-gradient(1200px 600px at 15% -10%,#132033 0%,transparent 60%),radial-gradient(900px 500px at 90% 0%,#1a1526 0%,transparent 55%),var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
 .wrap{max-width:1360px;margin:0 auto;padding:0 20px 60px}
-/* ===== header ===== */
-header.top{
-  position:sticky;top:0;z-index:30;
-  backdrop-filter:blur(14px);
-  background:rgba(8,11,16,.82);
-  border-bottom:1px solid var(--line);
-}
+header.top{position:sticky;top:0;z-index:30;backdrop-filter:blur(14px);background:rgba(8,11,16,.82);border-bottom:1px solid var(--line)}
 .top-in{max-width:1360px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px}
-.logo{
-  width:38px;height:38px;border-radius:11px;flex:0 0 auto;
-  background:linear-gradient(145deg,#ff4d5e,#a3243a);display:grid;place-items:center;
-  font-weight:800;font-size:19px;color:#fff;letter-spacing:-1px;
-  box-shadow:0 6px 18px -6px rgba(255,77,94,.7);
-}
+.logo{width:38px;height:38px;border-radius:11px;flex:0 0 auto;background:linear-gradient(145deg,#ff4d5e,#a3243a);display:grid;place-items:center;font-weight:800;font-size:19px;color:#fff;letter-spacing:-1px;box-shadow:0 6px 18px -6px rgba(255,77,94,.7)}
 h1{font-size:17px;font-weight:700;letter-spacing:.3px}
 .sub{font-size:11.5px;color:var(--dim2);margin-top:2px}
 .meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .stamp{font-size:11.5px;color:var(--dim2);padding-right:4px}
 .stamp b{color:var(--dim);font-weight:600;font-variant-numeric:tabular-nums}
-button{
-  font:inherit;font-size:12.5px;color:#dce6f5;background:var(--card2);
-  border:1px solid var(--line);border-radius:9px;padding:7px 13px;cursor:pointer;
-  transition:.18s;white-space:nowrap
-}
+button{font:inherit;font-size:12.5px;color:#dce6f5;background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:7px 13px;cursor:pointer;transition:.18s;white-space:nowrap}
 button:hover{background:#1d2839;border-color:#2c3d55;color:#fff}
 button:active{transform:translateY(1px)}
 button.ghost{background:transparent;color:var(--dim)}
 button.disabled{opacity:.45;cursor:not-allowed}
-select{
-  font:inherit;font-size:12.5px;color:#dce6f5;background:var(--card2);
-  border:1px solid var(--line);border-radius:9px;padding:7px 10px;cursor:pointer;
-  outline:none;max-width:150px
-}
+select{font:inherit;font-size:12.5px;color:#dce6f5;background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:7px 10px;cursor:pointer;outline:none;max-width:170px}
 select:hover{background:#1d2839;border-color:#2c3d55}
 select:focus{border-color:var(--blue)}
 select option{background:#141c28;color:#dce6f5}
-/* ===== hero ===== */
-.hero{
-  margin-top:22px;display:grid;grid-template-columns:1.35fr 1fr;gap:16px;
-}
+.hero{margin-top:22px;display:grid;grid-template-columns:1.35fr 1fr;gap:16px}
 @media(max-width:900px){.hero{grid-template-columns:1fr}}
 .card{background:linear-gradient(180deg,var(--card) 0%,#0f1621 100%);border:1px solid var(--line);border-radius:16px;padding:18px}
 .verdict-card{position:relative;overflow:hidden}
-.verdict-card::after{
-  content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;
-  background:radial-gradient(circle,rgba(255,77,94,.16),transparent 68%);pointer-events:none
-}
+.verdict-card::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,77,94,.16),transparent 68%);pointer-events:none}
 .vlabel{font-size:11.5px;letter-spacing:2px;color:var(--dim2);text-transform:uppercase}
 #verdict{font-size:40px;font-weight:800;letter-spacing:-1px;line-height:1.15;margin:6px 0 2px;font-variant-numeric:tabular-nums}
 #verdictSub{font-size:12.5px;color:var(--dim);max-width:92%}
@@ -77,13 +42,11 @@ select option{background:#141c28;color:#dce6f5}
 .ok i{background:rgba(37,201,124,.16);color:var(--green)}
 .no i{background:rgba(255,77,94,.16);color:var(--red)}
 .wait i{background:rgba(242,169,59,.16);color:var(--amber)}
-/* lights */
 .lights-card{display:flex;flex-direction:column;gap:12px}
 .lights{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:1}
 .light{background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:13px 12px;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
 .light .dot{width:8px;height:8px;border-radius:50%;background:var(--dim2)}
-.light .nm{font-size:11.5px;color:var(--dim2);letter-spacing:.5px}
-.light .st{font-size:16px;font-weight:700}
+.light .hd{display:flex;align-items:center;justify-content:flex-start;gap:8px;margin-top:2px}.light .dot{flex:none}.light .nm{font-size:11.5px;color:var(--dim2);letter-spacing:.5px;white-space:nowrap;flex:none}.light .st{display:block;font-size:32px;font-weight:800;line-height:1.1;text-align:right;letter-spacing:1px;white-space:nowrap;min-width:0;overflow:hidden}
 .light .ds{font-size:11px;color:var(--dim2);font-variant-numeric:tabular-nums}
 .light.bull{border-color:rgba(255,77,94,.45);background:linear-gradient(180deg,rgba(255,77,94,.11),rgba(255,77,94,.02))}
 .light.bull .dot{background:var(--red);box-shadow:0 0 10px var(--red)}
@@ -99,7 +62,6 @@ select option{background:#141c28;color:#dce6f5}
 .kv{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:9px 11px}
 .kv .k{font-size:10.5px;color:var(--dim2)}
 .kv .v{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:1px}
-/* ===== tape ===== */
 .sec-title{display:flex;align-items:center;gap:10px;margin:26px 0 12px}
 .sec-title h2{font-size:13.5px;font-weight:600;letter-spacing:.6px;color:#c7d5e8}
 .sec-title .hint{font-size:11.5px;color:var(--dim2)}
@@ -113,8 +75,9 @@ select option{background:#141c28;color:#dce6f5}
 .tick .c{font-size:11.5px;font-variant-numeric:tabular-nums}
 .tick .a{font-size:10.5px;color:var(--dim2);margin-top:3px}
 .up{color:var(--red)}.down{color:var(--green)}.flat{color:var(--dim)}
-/* ===== layers ===== */
 .layers{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:6px}
+/* 顶底判定独立卡片：横跨环境/结构/波动三层整行，不挤在第一列（v3） */
+.layers.tbmWrap{grid-template-columns:1fr;margin-top:16px}
 @media(max-width:1100px){.layers{grid-template-columns:1fr}}
 .layer{background:linear-gradient(180deg,#0f1520,#0c121b);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
 .lhead{padding:14px 16px 12px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -142,23 +105,12 @@ select option{background:#141c28;color:#dce6f5}
 .tag.s{color:var(--green);background:rgba(37,201,124,.13)}
 .tag.n{color:var(--amber);background:rgba(242,169,59,.12)}
 .tag.x{color:var(--dim2);background:#18212e}
-.inp{display:flex;align-items:center;gap:6px;margin-top:2px}
-.inp input{
-  width:82px;font:inherit;font-size:12px;color:#fff;background:#0a0f17;border:1px solid #24344a;
-  border-radius:7px;padding:4px 8px;font-variant-numeric:tabular-nums;text-align:right;outline:none
-}
-.inp input:focus{border-color:var(--blue)}
-.inp.twoin input{width:66px}
-.inp .u{font-size:11px;color:var(--dim2)}
 .spk{margin-top:8px;grid-column:1/-1}
 .spk-box{display:flex;gap:7px;align-items:stretch}
-.spk-ylab{display:flex;flex-direction:column;justify-content:space-between;font-size:9.5px;line-height:1;
-  color:#7f92a8;font-variant-numeric:tabular-nums;text-align:right;padding:1px 0 2px;min-width:34px}
+.spk-ylab{display:flex;flex-direction:column;justify-content:space-between;font-size:9.5px;line-height:1;color:#7f92a8;font-variant-numeric:tabular-nums;text-align:right;padding:1px 0 2px;min-width:34px}
 .spk svg.spark{flex:1;height:54px;opacity:.92;overflow:visible}
-.spk-xlab{display:flex;justify-content:space-between;font-size:9.5px;color:#6c7d92;margin-top:3px;
-  font-variant-numeric:tabular-nums}
+.spk-xlab{display:flex;justify-content:space-between;font-size:9.5px;color:#6c7d92;margin-top:3px;font-variant-numeric:tabular-nums}
 .lfoot{padding:10px 16px 14px;border-top:1px solid var(--line);font-size:11px;color:var(--dim2);margin-top:auto}
-/* ===== rules ===== */
 .rules{margin-top:26px;display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
 @media(max-width:900px){.rules{grid-template-columns:1fr}}
 .rules ol,.rules ul{margin:8px 0 0 18px;display:grid;gap:7px}
@@ -170,11 +122,7 @@ select option{background:#141c28;color:#dce6f5}
 .log th{text-align:left;font-weight:500;color:var(--dim2);font-size:11px;padding:6px 8px;border-bottom:1px solid var(--line)}
 .log td{padding:6px 8px;border-bottom:1px solid rgba(30,41,57,.6);color:#c2d0e3}
 .foot{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);font-size:11px;color:var(--dim2);line-height:1.8}
-#toast{
-  position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
-  background:#1b2739;border:1px solid #2b3f59;color:#dbe8fb;font-size:12.5px;padding:9px 16px;
-  border-radius:10px;transition:.25s;z-index:99;box-shadow:0 12px 30px -12px #000
-}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#1b2739;border:1px solid #2b3f59;color:#dbe8fb;font-size:12.5px;padding:9px 16px;border-radius:10px;transition:.25s;z-index:99;box-shadow:0 12px 30px -12px #000}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 .bar{height:6px;border-radius:4px;background:#1a2433;overflow:hidden;display:flex;margin-top:6px}
 .bar i{display:block;height:100%}
@@ -188,13 +136,17 @@ select option{background:#141c28;color:#dce6f5}
       <div class="logo">B</div>
       <div>
         <h1>布鲁斯三层行情看板</h1>
-        <p class="sub">环境层（季度/半年）· 结构层（周/月）· 波动层（日/分钟）｜复刻自《交易系统 心得》三集（2026-12-09 / 10 / 11）</p>
+        <p class="sub">环境层（慢变量·季度/半年）· 结构层（中变量·两三个月，六项体检）· 波动层（快变量·几天到两周）｜覆盖率 &lt;4 只观察 · 相位看 5 日</p>
       </div>
     </div>
     <div class="meta">
       <span class="stamp">数据 <b id="srcTxt">内嵌快照</b></span>
       <span class="stamp">快照 <b id="ts">--</b></span>
       <select id="dateSel" title="选择交易日"><option value="">最新</option></select>
+      <select id="peWin" title="估值分位窗口">
+        <option value="10y">分位窗口 · 近十年</option>
+        <option value="5y">分位窗口 · 近五年</option>
+      </select>
       <button id="btnRefresh">刷新行情</button>
       <button id="btnBreadth">重算宽度</button>
       <button id="btnReset" class="ghost">重置参数</button>
@@ -205,13 +157,9 @@ select option{background:#141c28;color:#dce6f5}
 <div class="wrap">
   <section class="hero">
     <div class="card verdict-card">
-      <div class="vlabel">今日系统结论</div>
-      <div id="verdict">--</div>
-      <div id="verdictSub">--</div>
-      <div class="vcond" id="condList"></div>
+      <div class="lights" id="lights"></div>
     </div>
     <div class="card lights-card">
-      <div class="lights" id="lights"></div>
       <div class="two">
         <div class="kv"><div class="k">全市场成交额（亿元）</div><div class="v" id="kAmt">--</div></div>
         <div class="kv"><div class="k">量比（沪深300 · 20日 / 5日）</div><div class="v" id="kLb">--</div></div>
@@ -222,7 +170,7 @@ select option{background:#141c28;color:#dce6f5}
           <span>跌家数 <b id="bDn" style="color:var(--green)">--</b></span>
         </div>
         <div class="bar"><i id="barUp" style="background:var(--red);width:0%"></i><i id="barDn" style="background:var(--green);width:0%"></i></div>
-        <div style="font-size:10.5px;color:var(--dim2);margin-top:5px">上涨占比 <b id="bRatio">--</b>　上涨成交额占比 <b id="bAmtRatio">--</b>　TRIN <b id="bTrin">--</b></div>
+        <div style="font-size:10.5px;color:var(--dim2);margin-top:5px">上涨占比 <b id="bRatio">--</b>　上涨成交额占比 <b id="bAmtRatio">--</b>　阿姆士(TRIN) <b id="bTrin">--</b>　额价差 <b id="bSpread">--</b></div>
       </div>
     </div>
   </section>
@@ -230,356 +178,139 @@ select option{background:#141c28;color:#dce6f5}
   <div class="sec-title"><h2>指数行情</h2><span class="hint" id="tapeHint">红涨绿跌 · 点击「刷新行情」取最新</span></div>
   <section class="tape" id="tape"></section>
 
-  <div class="sec-title"><h2>三层观察点</h2><span class="hint">每个观察点只回答一个问题，不单独构成买卖信号</span></div>
+  <div class="sec-title"><h2>三层观察点</h2><span class="hint">环境层看资金偏松还是偏紧、结构层看位置区间、波动层看各票方向；宽度组同组一票，覆盖率不足只观察</span></div>
   <section class="layers">
     <div class="layer">
       <div class="lhead">
-        <div class="t"><h3>① 环境层 · 慢变量</h3><span class="s">季度/半年 · 看有没有得做</span></div>
+        <div class="t"><h3>① 环境层 · 资金松紧</h3><span class="s">慢变量 · 季度/半年 · 三组</span></div>
         <span class="badge" id="envBadge">--</span>
       </div>
       <div class="rows" id="envRows"></div>
-      <div class="lfoot">性质：只描述水位，不告诉你哪天开始走。它变的是估值曲线的分母，很慢。</div>
+      <div class="lfoot">性质：三组加起来只描述资金环境偏松还是偏紧；原文明确它不回答什么时候买、买什么、买多少，本页也不把它当买卖开关。它变的是估值曲线的分母，很慢。</div>
     </div>
 
     <div class="layer">
       <div class="lhead">
-        <div class="t"><h3>② 结构层 · 中变量</h3><span class="s">周/月 · 看钱往哪个方向偏（六项体检）</span></div>
+        <div class="t"><h3>② 结构层 · 位置区间</h3><span class="s">中变量 · 两三个月（最多半年）· 六项体检</span></div>
         <span class="badge" id="strBadge">--</span>
       </div>
       <div class="rows" id="strRows"></div>
-      <div class="lfoot">六项里偏空 ≥3 项即“结构偏空”，做多必须结构不偏空。</div>
+      <div class="lfoot">结构层只描述位置、不预测点位，给的是位置区间；每项记录带状态、期限、依据、失效条件四句话；宽度组同组只算一票；覆盖率 &lt;4 只写观察；至少 4 项同向才算多项一致。</div>
     </div>
 
     <div class="layer">
       <div class="lhead">
-        <div class="t"><h3>③ 波动层 · 快变量</h3><span class="s">日/分钟 · 看涨得实不实（三票制）</span></div>
+        <div class="t"><h3>③ 波动层 · 各票方向</h3><span class="s">快变量 · 几天到两周 · 各组各票</span></div>
         <span class="badge" id="volBadge">--</span>
       </div>
       <div class="rows" id="volRows"></div>
-      <div class="lfoot">至少 2 票看多且无反对票、连续 2 天才算买入时机。</div>
+      <div class="lfoot">波动层只作短期状态描述，不生成买卖结论；同一组只算一票（额价差、阿姆士与广度同组）；短期指标有效期几天到两周，超过窗口会均值回归。</div>
+    </div>
+  </section>
+
+  <section class="layers tbmWrap">
+    <div class="layer">
+      <div class="lhead">
+        <div class="t"><h3>④ 顶底判定 · 独立模块</h3><span class="s">位置 / 背离 / 确认 三类证据 · 只数证据、不给点位</span></div>
+        <span class="badge unk" id="tbmBadge">--</span>
+      </div>
+      <div class="rows" id="tbmRows"></div>
+      <div class="lfoot">本模块不属于原三集口径，是《顶底识别改良研究报告》给出的补丁：三层只描述"现在处于什么状态"，不预测转向；因此在其上另设证据计数器——"位置"决定赔率、"反转确认"决定时机，两者同向才输出「顶候选 / 底候选」，否则写「观察 / 无法判断」。方向口径：偏底证据计 +1、偏顶证据计 −1。全部字段由页面现算，不写回数据文件；阈值（估值十年分位 20/80、风险溢价历史分位 15/85、近10日沪深300涨跌幅 −8%/+15%、成交额/20日均量 0.6/2.0、当日涨幅 2.5%/3%、量比 1.5、近5日累计涨幅 12%）为本页自定，非原文规则。</div>
     </div>
   </section>
 
   <section class="rules">
     <div class="card">
-      <div class="vlabel">系统规则（三集口径）</div>
+      <div class="vlabel">系统规则（三集口径 + 本页实现）</div>
       <ol>
-        <li><b>买入：</b>环境不紧 ＋ 结构不偏空 ＋ 波动层 ≥2 票看多且无反对票，<b>连续 2 天</b>成立，次日开盘执行。</li>
-        <li><b>卖出：</b>环境转紧 或 结构偏空 或 波动层连续 2 天看空，三者任一触发，次日开盘执行。</li>
-        <li><b>只看指数涨跌是不够的：</b>指数涨 1% 但多数股票在跌、成交额跟不上，这个上涨不算强 —— 所以要看宽度与量价是否同向。</li>
-        <li><b>复盘教训：</b>同一个信号可能“挂”好几个月市场不动；等涨完再回头看估值，看到的往往已经不便宜。</li>
+        <li><b>环境层：</b>三组（估值×利率、银行体系资金价格、汇率与美元息差）加起来只描述资金环境偏松还是偏紧；原文明确它不回答什么时候买、买什么、买多少——本页据此不输出“允许做／不允许／空仓”。</li>
+        <li><b>结构层：</b>六项体检（估值位置、股债利差、稳定资金、IF基差、宽基ETF份额、恒生指数）；覆盖率 &lt;4/6 → 只写观察、不写结论；至少 4 项同向才算多项一致（覆盖率 ≥4 且 偏多≥4 → 位置偏多；偏空≥4 → 位置偏空；其余中性）。只描述位置、不预测点位；每项须带状态、期限、依据、失效条件。</li>
+        <li><b>相位判断：</b>相位比数值重要；同一个数出现在趋势中段和末端含义可能相反；判断相位靠中期层，不能靠短期指标自己。本页实现：近 5 个交易日结构层偏多项数不下降才算相位未恶化。</li>
+        <li><b>波动层：</b>五参数（广度、额价差、阿姆士、量比、PCR），同一组只算一票；短期指标有效期几天到两周，超过窗口会均值回归。本页只逐票输出方向，不生成买卖结论（原文未给确认阈值）。</li>
       </ol>
       <div class="note-box" style="margin-top:12px">
-        回测口径（原作者公开）：2025-10-13 至 2026-12-09，四个宽基，前一天收盘出信号、次日开盘成交、双边各扣万三。三集口径中位 <b>+16.7%</b>、最大回撤 −4.3%，同期一直持有中位 −16.2%；但一年多只有 7 个回合、样本少，且这段时间指数整体下跌、空仓多本身占便宜。属于“值得继续观察”，不是已验证。
+        <b>原文明确、本页照做的：</b>三层分工（环境慢变量/结构中变量/波动快变量）；环境层三组、结构层六项、波动层五参数；环境层只描述资金松紧、不作买卖开关；估值位置看总市值/GDP 与等权PE分位（不看沪深300）；股债利差用全市场加权PE倒数；覆盖率低于 4/6 只写观察；至少四项同向才算多项一致；额价差、阿姆士与广度同组只算一票（独立性检验）；放量不含方向、与广度同看；PCR 分品种不合并；相位靠中期层；短期指标窗口几天到两周；结构层只描述位置不预测点位；波动层只作提示不改变主结论。<br>
+        <b>本页实现、原文未给阈值的：</b>分位 40/70、总市值/GDP 0.6/1.0、量比 1.0/0.85、广度 80/20、额价差 ±10pp、阿姆士 0.85/1.15、PCR ±1.5%/3%、IF 年化 −15%/0%、ETF ±2%、恒生 ±1%、利率方向 ±0.15pp；另加 DR007 贴近政策利率的容差 0.10pp、中美国债利差 −250/−150bp、USDCNH ±1%、IF 近月−次月 ±2pp、环境层“≥2 组同向”才定档、广度组 50%~80% 一档的组合规则。这些是本页产品化自定，不是三集原文规则。<br>
+        <b>原文点到、本页已接的：</b>总市值/GDP、全市场加权PE倒数、央行公开市场净投放/净回笼、CNH HIBOR、一年期同业存单利率、估值分位窗口（近十年/近五年可切换）。数据源未取到时对应项标“待补”，按弃权处理，不用别的指标顶替。
       </div>
     </div>
     <div class="card" style="display:flex;flex-direction:column;gap:12px">
-      <div class="vlabel">信号日志（本机记录）</div>
+      <div class="vlabel">信号日志（按交易日）</div>
       <table class="log" id="logTable">
-        <thead><tr><th>交易日</th><th>信号</th><th>环境</th><th>结构</th><th>波动</th></tr></thead>
+        <thead><tr><th>日期</th><th>资金环境</th><th>结构位置</th><th>波动各票</th></tr></thead>
         <tbody></tbody>
       </table>
       <div class="warn-box">
-        “连续 2 天”靠本机日志判断：当天条件满足先记 1/2，次日收盘再看一次仍满足才确认。<br>
+        每个交易日一条记录，按 data 目录里最近 10 个交易日逐日现算（文件只存原始快照，状态全部由本页计算、与设备无关）；资金环境＝三组松紧、结构位置＝六项体检定位、波动层只作副行提示、不改方向。<br>
         指标全部由每日收盘后的抓取自动写入；某个接口失败时该项显示“待补”，按“弃权”处理，不会替你猜。
       </div>
     </div>
   </section>
 
   <div class="foot">
-    数据由 GitHub Actions 每个交易日收盘后自动抓取并写入 <b>data/latest.json</b>：腾讯财经（指数实时与日K、沪深300市盈率）· 东方财富（全A逐股涨跌与成交额、国债指数、USDCNH、中美国债收益率）· 新浪财经（IF 主连、GC007）。<br>
-    口径来源：布鲁斯《交易系统 心得》三集——第一集（2026-12-09，环境层）、第二集（12-10，结构层，含年化基差率与估值位置）、第三集（12-11，波动层，含 PCR 量/仓双口径、极端日失效）。本页是按公开内容复刻的研究工具，指标与原博主并不完全一致（TRIN 用当日全A涨跌额重算、DR007 用交易所 GC007 代理、10Y 国债方向用国债指数 20 日代理、ERP 阈值、PCR 纳入仓口径并取 ±3% 为自定义），<b>不构成任何投资建议</b>。
+    数据由 GitHub Actions 每个交易日收盘后自动抓取并写入 <b>data/latest.json</b>：腾讯财经（指数实时与日K）· 东方财富（全A逐股涨跌与成交额、USDCNH、中美国债收益率）· 新浪财经（IF 主连）。<br>
+    按原文口径，<b>DR007 由中国货币网每个交易日公布，10 年期国债收益率由中国货币网与中债官网每个交易日更新</b>；恒生指数、宽基 ETF 份额、稳定资金持仓、公开市场操作与 CNH HIBOR 按各自发布方接入。<br>
+    口径来源：布鲁斯《交易系统 心得》三集（环境层、结构层、波动层）。本页是按公开内容复刻的研究工具，指标与原博主并不完全一致，<b>不构成任何投资建议</b>。
   </div>
 </div>
 
 <div id="toast"></div>
 
 <script>
-/* ============ 1. 快照数据（构建时抓取） ============ */
+/* ============ 1. 快照数据 ============ */
 const SNAPSHOT = {
  "ts": "2026-12-14 20:24:18",
  "tradeDate": "2026-12-14",
  "indices": [
-  {
-   "code": "000001",
-   "name": "上证指数",
-   "price": 3632.59,
-   "pct": 0.1,
-   "amt": 7144.3,
-   "unit": "vol",
-   "ma20amt": null,
-   "liangbi": 1.05,
-   "liangbi5": 1.09,
-   "ma20vol": 492.3,
-   "lbsrc": "tx"
-  },
-  {
-   "code": "000300",
-   "name": "沪深300",
-   "price": 3998.25,
-   "pct": 0.21,
-   "amt": 4046.4,
-   "unit": "vol",
-   "ma20amt": null,
-   "liangbi": 0.97,
-   "liangbi5": 1.02,
-   "ma20vol": 192.21,
-   "lbsrc": "tx"
-  },
-  {
-   "code": "000852",
-   "name": "中证1000",
-   "price": 6173.74,
-   "pct": 0.62,
-   "amt": 2819.6,
-   "unit": "vol",
-   "ma20amt": null,
-   "liangbi": 0.99,
-   "liangbi5": 0.99,
-   "ma20vol": 208.73,
-   "lbsrc": "tx"
-  },
-  {
-   "code": "399006",
-   "name": "创业板指",
-   "price": 2322.64,
-   "pct": 0.25,
-   "amt": 3330.9,
-   "unit": "vol",
-   "ma20amt": null,
-   "liangbi": 0.87,
-   "liangbi5": 0.97,
-   "ma20vol": 176.33,
-   "lbsrc": "tx"
-  },
-  {
-   "code": "000688",
-   "name": "科创50",
-   "price": 1333.12,
-   "pct": -1.1,
-   "amt": 998.2,
-   "unit": "vol",
-   "ma20amt": null,
-   "liangbi": 1.29,
-   "liangbi5": 1.21,
-   "ma20vol": 11.11,
-   "lbsrc": "tx"
-  },
-  {
-   "code": "000016",
-   "name": "上证50",
-   "price": 2795.67,
-   "pct": -0.14,
-   "amt": 1123.7,
-   "unit": "vol",
-   "ma20amt": null,
-   "liangbi": 0.85,
-   "liangbi5": 0.88,
-   "ma20vol": 49.42,
-   "lbsrc": "tx"
-  },
-  {
-   "code": "899050",
-   "name": "北证50",
-   "price": 820.63,
-   "pct": 1.22,
-   "amt": 95.9,
-   "unit": "vol",
-   "ma20amt": null,
-   "liangbi": 0.78,
-   "liangbi5": 0.92,
-   "ma20vol": 6.96,
-   "lbsrc": "sina"
-  }
+  {"code":"000001","name":"上证指数","price":3632.59,"pct":0.1,"amt":7144.3,"unit":"vol","ma20amt":null,"liangbi":1.05,"liangbi5":1.09,"ma20vol":492.3,"lbsrc":"tx"},
+  {"code":"000300","name":"沪深300","price":3998.25,"pct":0.21,"amt":4046.4,"unit":"vol","ma20amt":null,"liangbi":0.97,"liangbi5":1.02,"ma20vol":192.21,"lbsrc":"tx"},
+  {"code":"000852","name":"中证1000","price":6173.74,"pct":0.62,"amt":2819.6,"unit":"vol","ma20amt":null,"liangbi":0.99,"liangbi5":0.99,"ma20vol":208.73,"lbsrc":"tx"},
+  {"code":"399006","name":"创业板指","price":2322.64,"pct":0.25,"amt":3330.9,"unit":"vol","ma20amt":null,"liangbi":0.87,"liangbi5":0.97,"ma20vol":176.33,"lbsrc":"tx"},
+  {"code":"000688","name":"科创50","price":1333.12,"pct":-1.1,"amt":998.2,"unit":"vol","ma20amt":null,"liangbi":1.29,"liangbi5":1.21,"ma20vol":11.11,"lbsrc":"tx"},
+  {"code":"000016","name":"上证50","price":2795.67,"pct":-0.14,"amt":1123.7,"unit":"vol","ma20amt":null,"liangbi":0.85,"liangbi5":0.88,"ma20vol":49.42,"lbsrc":"tx"},
+  {"code":"899050","name":"北证50","price":820.63,"pct":1.22,"amt":95.9,"unit":"vol","ma20amt":null,"liangbi":0.78,"liangbi5":0.92,"ma20vol":6.96,"lbsrc":"sina"}
  ],
- "breadth": {
-  "total": 5222,
-  "up": 3450,
-  "down": 1613,
-  "flat": 159,
-  "upRatio": 0.6607,
-  "upAmt": 8865.4,
-  "downAmt": 5839.6,
-  "upAmtRatio": 0.5956,
-  "amtAll": 14883.6,
-  "trin": 1.409,
-  "zt": 68,
-  "dt": 18,
-  "amtMa20": 16254.2,
-  "liangbi": 0.92,
-  "lbn": 20
- },
- "if": {
-  "open": 3995.0,
-  "high": 4020.8,
-  "low": 3975.8,
-  "last": 3989.8,
-  "time": "2026-12-14 15:00:00",
-  "basis": -8.45,
-  "basisPct": -0.211
- },
- "usdcnh": {
-  "value": 6.6767,
-  "chg20": 0.15
- },
- "bond": {
-  "level": 233.62,
-  "chg20": 0.711
- },
- "hs300pe": 13.27,
- "gc007": {
-  "value": 1.29,
-  "time": "15:30:00 00"
- },
- "yields": {
-  "date": "2026-12-14",
-  "cn10y": 1.5077,
-  "us10y": 4.88,
-  "usDate": "2026-12-11",
-  "spreadBp": -337.2
- },
- "pcr": {
-  "date": "2026-12-14",
-  "vol": 0.822,
-  "oi": 0.723,
-  "callVol": 324270,
-  "putVol": 266647
- },
- "pcrPrev": {
-  "date": "2026-12-11",
-  "vol": 0.944,
-  "oi": 0.719,
-  "callVol": 356248,
-  "putVol": 336134
- },
- "pePct": null,
- "peSamples": 2,
- "erp": 6.028,
- "spark": {
-  "hs300": [
-   3976.46,
-   3983.77,
-   3984.84,
-   3954.57,
-   3958.29,
-   3963.82,
-   3898.24,
-   3900.55,
-   4063.06,
-   4114.32,
-   4082.27,
-   4076.09,
-   4059.93,
-   4005.79,
-   3994.11,
-   4013.84,
-   3995.85,
-   4016.95,
-   3989.75,
-   3998.25
-  ],
-  "bond": [
-   232.19,
-   232.3,
-   232.45,
-   232.46,
-   232.44,
-   232.5,
-   232.3,
-   232.21,
-   232.07,
-   232.37,
-   232.52,
-   232.58,
-   232.7,
-   232.64,
-   232.92,
-   233.03,
-   233.09,
-   233.29,
-   233.47,
-   233.62
-  ],
-  "cnh": [
-   6.6623,
-   6.6624,
-   6.6636,
-   6.6639,
-   6.6684,
-   6.6633,
-   6.6591,
-   6.658,
-   6.658,
-   6.6529,
-   6.6506,
-   6.65,
-   6.657,
-   6.6561,
-   6.6585,
-   6.6625,
-   6.665,
-   6.6726,
-   6.6697,
-   6.6767
-  ],
-  "gc": [
-   1.35,
-   1.365,
-   1.385,
-   1.41,
-   1.395,
-   1.425,
-   1.42,
-   1.43,
-   1.375,
-   1.3,
-   1.32,
-   1.295,
-   1.29,
-   1.275,
-   1.21,
-   1.3,
-   1.305,
-   1.28,
-   1.275,
-   1.29
-  ],
-  "lb": [
-   0.94,
-   0.88,
-   0.85,
-   1.1,
-   1.07,
-   1.04,
-   0.95,
-   0.83,
-   1.34,
-   1.4,
-   1.07,
-   0.94,
-   0.78,
-   1.09,
-   0.94,
-   0.93,
-   0.85,
-   0.94,
-   1.2,
-   0.97
-  ]
- },
- "stale": []
+ "breadth":{"total":5222,"up":3450,"down":1613,"flat":159,"upRatio":0.6607,"upAmt":8865.4,"downAmt":5839.6,"upAmtRatio":0.5956,"amtAll":14883.6,"trin":1.409,"zt":68,"dt":18,"amtMa20":16254.2,"liangbi":0.92,"lbn":20},
+ "if":{"open":3995.0,"high":4020.8,"low":3975.8,"last":3989.8,"time":"2026-12-14 15:00:00","basis":-8.45,"basisPct":-0.211},
+ "usdcnh":{"value":6.6767,"chg20":0.15},
+ "bond":{"level":233.62,"chg20":0.711},
+ "hs300pe":13.27,
+ "gc007":{"value":1.29,"time":"15:30:00 00"},
+ "yields":{"date":"2026-12-14","cn10y":1.5077,"us10y":4.88,"usDate":"2026-12-11","spreadBp":-337.2},
+ "dr007":{"date":"2026-12-14","value":1.52},
+ "shibor1y":{"date":"2026-12-14","value":null},
+ "omo":{"date":"2026-12-14","net":null},
+ "cnhHibor":{"date":"2026-12-14","value":null},
+ "eqPe":{"date":"2026-12-14","pct10y":38.2,"pct5y":45.6},
+ "mktCapGdp":{"date":"2026-12-14","ratio":0.72},
+ "mktErp":{"date":"2026-12-14","value":5.8},
+ "mktErpHist":[5.1,5.0,4.9,5.2,5.4,5.3,5.1,4.8,4.7,4.9,5.2,5.5,5.6,5.4,5.3,5.1,5.0,4.9,5.1,5.3,5.5,5.7,5.6,5.4,5.2,5.1,5.0,5.2,5.4,5.6,5.8,5.9,5.7,5.5,5.3,5.2,5.1,5.0,5.2,5.3,5.5,5.6,5.7,5.5,5.4,5.3,5.2,5.4,5.5,5.6,5.7,5.8,5.9,5.7,5.6,5.5,5.4,5.3,5.2,5.4,5.6,5.8,5.7,5.6,5.5,5.4,5.5,5.6,5.7,5.8,5.9,5.8,5.7,5.6,5.8,5.9,6.0,5.9,5.8,5.7,5.6,5.8,5.9,6.0,6.1,5.9,5.8,5.7,5.6,5.5,5.6,5.8,5.9,6.0,6.1,6.0,5.9,5.8,5.7,5.8,5.9,6.0,5.9,5.8,5.7,5.6,5.8,5.9,6.0,6.0],
+ "stableFund":{"date":"2026-12-14","hit":42},
+ "etfShare":{"date":"2026-12-14","chg20":1.1},
+ "hsi":{"date":"2026-12-14","chg20":-2.4},
+ "pcr":{"date":"2026-12-14","mode":"oi","items":[
+   {"code":"HO","name":"上证50","vol":0.86,"oi":0.79},
+   {"code":"IO","name":"沪深300","vol":0.822,"oi":0.723},
+   {"code":"MO","name":"中证1000","vol":0.71,"oi":0.68}
+ ]},
+ "pePct":null,"peSamples":2,
+ "spark":{"hs300":[3976.46,3983.77,3984.84,3954.57,3958.29,3963.82,3898.24,3900.55,4063.06,4114.32,4082.27,4076.09,4059.93,4005.79,3994.11,4013.84,3995.85,4016.95,3989.75,3998.25],"bond":[232.19,232.3,232.45,232.46,232.44,232.5,232.3,232.21,232.07,232.37,232.52,232.58,232.7,232.64,232.92,233.03,233.09,233.29,233.47,233.62],"cnh":[6.6623,6.6624,6.6636,6.6639,6.6684,6.6633,6.6591,6.658,6.658,6.6529,6.6506,6.65,6.657,6.6561,6.6585,6.6625,6.665,6.6726,6.6697,6.6767],"gc":[1.35,1.365,1.385,1.41,1.395,1.425,1.42,1.43,1.375,1.3,1.32,1.295,1.29,1.275,1.21,1.3,1.305,1.28,1.275,1.29],"lb":[0.94,0.88,0.85,1.1,1.07,1.04,0.95,0.83,1.34,1.4,1.07,0.94,0.78,1.09,0.94,0.93,0.85,0.94,1.2,0.97]},
+ "stale":[]
 };
 
 /* ============ 2. 状态 ============ */
-const LS = 'bruce_dash_v1';
+const LS = 'bruce_dash_v8';
 const state = {
   snap: JSON.parse(JSON.stringify(SNAPSHOT)),
-  manual: { pePct: null, spread: null, pcr: null, pcrPrev: null },
-  policy: null,      // 覆盖值；null = 按交易日取下面分段表里的政策利率
-  pcrMode: 'oi',     // 期权 PCR 主口径：oi=持仓量（默认），vol=成交量
-  log: {}
+  manual: { pePct: null, spread: null },
+  policy: null,
+  pcrMode: 'oi',
+  peWindow: '10y',
+  log: {},
+  logRows: [],
+  phaseHist: [],
+  sfSeries: []
 };
-/* 7 天逆回购（政策利率）历史分段：跨年比较必须先换基准，否则结论会反 */
 const POLICY_SEG = [['2025-05-08', 1.40], ['2024-09-27', 1.50], ['2023-08-15', 1.80]];
 function policyAt(tradeDate){
   if(typeof state.policy === 'number') return state.policy;
@@ -588,49 +319,118 @@ function policyAt(tradeDate){
   return POLICY_SEG[POLICY_SEG.length-1][1];
 }
 function load(){
-  try{
-    const raw = localStorage.getItem(LS);
-    if(!raw) return;
-    const d = JSON.parse(raw);
+  try{ const raw = localStorage.getItem(LS); if(!raw) return; const d = JSON.parse(raw);
     if(typeof d.policy === 'number') state.policy = d.policy;
     if(d.log) state.log = d.log;
+    if(d.peWindow) state.peWindow = d.peWindow;
   }catch(e){}
 }
-function save(){
-  try{
-    localStorage.setItem(LS, JSON.stringify({manual:state.manual, policy:state.policy, log:state.log}));
-  }catch(e){}
-}
+function save(){ try{ localStorage.setItem(LS, JSON.stringify({manual:state.manual, policy:state.policy, peWindow:state.peWindow, log:state.log})); }catch(e){} }
 
 /* ============ 3. 工具 ============ */
 const $ = s => document.querySelector(s);
 const num = (v,d=2) => (v===null||v===undefined||Number.isNaN(v)) ? '—' : (typeof v==='number' ? v.toFixed(d) : v);
 const pctTxt = v => (typeof v!=='number' || Number.isNaN(v)) ? '—' : ((v>0?'+':'') + v.toFixed(2) + '%');
 const cls = v => v>0?'up':(v<0?'down':'flat');
-function toast(msg){
-  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
-  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('on'), 2200);
-}
-/* IF 当月合约：交割日＝当月第三个周五；当日已过则顺延到下月 */
-function thirdFriday(y, mo){
-  const d = new Date(Date.UTC(y, mo-1, 1));
-  let n = 0;
-  while(true){
-    if(d.getUTCDay() === 5){ n++; if(n === 3) return d.toISOString().slice(0,10); }
-    d.setUTCDate(d.getUTCDate()+1);
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('on'), 2200); }
+function thirdFriday(y, mo){ const d = new Date(Date.UTC(y, mo-1, 1)); let n = 0; while(true){ if(d.getUTCDay() === 5){ n++; if(n === 3) return d.toISOString().slice(0,10); } d.setUTCDate(d.getUTCDate()+1); } }
+function ifExpiry(dateStr){ if(!dateStr) return null; let y = +dateStr.slice(0,4), mo = +dateStr.slice(5,7); let e = thirdFriday(y, mo); if(dateStr > e){ mo++; if(mo>12){ mo=1; y++; } e = thirdFriday(y, mo); } return e; }
+function daysTo(d1, d2){ if(!d1 || !d2) return null; return Math.round((Date.parse(d2+'T00:00:00Z') - Date.parse(d1+'T00:00:00Z'))/86400000); }
+
+/* >>> PCR 3 日趋势（页面现算）  (generated by patch_pcr_front_calc.py) */
+function pcrPrevPick(obj, code){
+  if(!obj || typeof obj !== 'object') return null;
+  const items = obj.items;
+  if(Array.isArray(items) && items.length){
+    for(const it of items){
+      if(it && it.code === code && typeof it.oi === 'number') return {vol: it.vol, oi: it.oi};
+    }
+    return null;
   }
+  if(code === 'IO' && (typeof obj.vol === 'number' || typeof obj.oi === 'number')) return {vol: obj.vol, oi: obj.oi};
+  return null;
 }
-function ifExpiry(dateStr){
-  if(!dateStr) return null;
-  let y = +dateStr.slice(0,4), mo = +dateStr.slice(5,7);
-  let e = thirdFriday(y, mo);
-  if(dateStr > e){ mo++; if(mo>12){ mo=1; y++; } e = thirdFriday(y, mo); }
-  return e;
+/* <<< PCR 3 日趋势 */
+/* >>> IF 近月/次月 12 个月年化曲线  (generated by patch_if_curve.py) */
+
+function ifCurveChart(curve){
+  if(!Array.isArray(curve) || curve.length<2) return '';
+  const w=100,h=32,pad=3;
+  const vals=[0];
+  curve.forEach(p=>{ if(typeof p[1]==='number') vals.push(p[1]); if(typeof p[2]==='number') vals.push(p[2]); });
+  const min=Math.min.apply(null,vals), max=Math.max.apply(null,vals), sp=(max-min)||1;
+  const Y=v=>h-(v-min)/sp*(h-pad*2)-pad;
+  const X=i=>i/(curve.length-1)*w;
+  const line=(idx,color)=>{
+    let segs=[], run=[];
+    curve.forEach((p,i)=>{
+      const v=p[idx];
+      if(typeof v==='number' && isFinite(v)){ run.push(X(i).toFixed(2)+','+Y(v).toFixed(2)); }
+      else { if(run.length>1) segs.push(run.join(' ')); run=[]; }
+    });
+    if(run.length>1) segs.push(run.join(' '));
+    return segs.map(s=>`<polyline points="${s}" fill="none" stroke="${color}" stroke-width="1.7" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>`).join('');
+  };
+  const grid=[max,(max+min)/2,min].map(v=>`<line x1="0" y1="${Y(v).toFixed(2)}" x2="${w}" y2="${Y(v).toFixed(2)}" stroke="rgba(148,170,196,.13)" stroke-width="0.5" vector-effect="non-scaling-stroke"/>`).join('');
+  const zero=`<line x1="0" y1="${Y(0).toFixed(2)}" x2="${w}" y2="${Y(0).toFixed(2)}" stroke="rgba(148,170,196,.30)" stroke-width="0.8" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>`;
+  const dot=(c,t)=>`<span><i style="display:inline-block;width:7px;height:7px;border-radius:2px;background:${c};vertical-align:middle"></i> ${t}</span>`;
+  return '<div class="spk">'
+    + '<div style="display:flex;gap:12px;flex-wrap:wrap;font-size:10px;color:#8ea3bb;margin:2px 0 4px">'
+    + dot('#ff8a95','近月年化') + dot('#4c8dff','次月年化') + dot('#a78bfa','近月−次月')
+    + '<span style="color:#6c7d92">负值＝贴水；断点＝临近交割年化不可比</span></div>'
+    + '<div class="spk-box"><div class="spk-ylab"><span>'+max.toFixed(1)+'%</span><span>'+((max+min)/2).toFixed(1)+'%</span><span>'+min.toFixed(1)+'%</span></div>'
+    + '<svg class="spark" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" style="height:150px">'
+    + grid + zero + line(1,'#ff8a95') + line(2,'#4c8dff') + line(3,'#a78bfa')
+    + '</svg></div>'
+    + '<div class="spk-xlab"><span>'+curve[0][0]+'</span><span>近 12 个月 · 共 '+curve.length+' 个交易日</span><span>'+curve[curve.length-1][0]+'</span></div>'
+    + '</div>';
 }
-function daysTo(d1, d2){
-  if(!d1 || !d2) return null;
-  return Math.round((Date.parse(d2+'T00:00:00Z') - Date.parse(d1+'T00:00:00Z'))/86400000);
+
+/* <<< IF 近月/次月 12 个月年化曲线 */
+
+/* >>> 稳定资金季序列曲线 12 期 (generated by patch_sf_row3_curve.py) */
+function sfSeriesSorted(){
+  var arr = (Array.isArray(state.sfSeries) ? state.sfSeries : []).filter(function(it){
+    return it && it.quarter && typeof it.hit === 'number'; });
+  arr.sort(function(a, b){
+    var x = String(a.quarter), y = String(b.quarter);
+    return x < y ? -1 : (x > y ? 1 : 0); });
+  return arr;
 }
+function sfSeriesTail(q, n){
+  var arr = sfSeriesSorted();
+  if(q) arr = arr.filter(function(it){ return String(it.quarter) <= String(q); });
+  return arr.slice(-(n || 12));
+}
+/* 稳定资金季序列 12 期曲线：单线（季度在场家数），取当前查看日期的当季往前 12 季。
+   数据来自单独数据文件 data/stable_fund.json（hist）；只读、现算，不落进任何 history 记录。 */
+function sfCurveChart(q){
+  var pts = sfSeriesTail(q, 12);
+  if(pts.length < 2) return '';
+  var w = 100, h = 32, pad = 3;
+  var vals = pts.map(function(it){ return it.hit; });
+  var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals), sp = (max - min) || 1;
+  var Y = function(v){ return h - (v - min) / sp * (h - pad * 2) - pad; };
+  var X = function(i){ return i / (pts.length - 1) * w; };
+  var line = '<polyline points="' + pts.map(function(it, i){
+      return X(i).toFixed(2) + ',' + Y(it.hit).toFixed(2); }).join(' ')
+    + '" fill="none" stroke="#f2a93b" stroke-width="1.7" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>';
+  var grid = [max, (max + min) / 2, min].map(function(v){
+    return '<line x1="0" y1="' + Y(v).toFixed(2) + '" x2="' + w + '" y2="' + Y(v).toFixed(2)
+      + '" stroke="rgba(148,170,196,.13)" stroke-width="0.5" vector-effect="non-scaling-stroke"/>'; }).join('');
+  var lab = function(v){ return String(Math.round(v)); };
+  var dot = '<span><i style="display:inline-block;width:7px;height:7px;border-radius:2px;background:#f2a93b;vertical-align:middle"></i> 季度在场家数</span>';
+  return '<div class="spk">'
+    + '<div style="display:flex;gap:12px;flex-wrap:wrap;font-size:10px;color:#8ea3bb;margin:2px 0 4px">'
+    + dot + '<span style="color:#6c7d92">汇金/证金前十大股东口径；越高＝长钱越在场</span></div>'
+    + '<div class="spk-box"><div class="spk-ylab"><span>' + lab(max) + '</span><span>' + lab((max + min) / 2) + '</span><span>' + lab(min) + '</span></div>'
+    + '<svg class="spark" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" style="height:150px">' + grid + line + '</svg></div>'
+    + '<div class="spk-xlab"><span>' + String(pts[0].quarter).slice(0, 7) + '</span><span>近 12 个季度 · 共 ' + pts.length + ' 季</span><span>' + String(pts[pts.length - 1].quarter).slice(0, 7) + '</span></div>'
+    + '</div>';
+}
+/* <<< 稳定资金季序列曲线 12 期 (generated by patch_sf_row3_curve.py) */
+
+
 
 function spark(arr, color, opt){
   if(!arr || arr.length<2) return '';
@@ -640,211 +440,494 @@ function spark(arr, color, opt){
   const Y=v=>h-(v-min)/sp*h*0.82-2;
   const pts=arr.map((v,i)=>`${(i/(arr.length-1)*w).toFixed(2)},${Y(v).toFixed(2)}`).join(' ');
   const f=opt.fmt||(v=>v.toFixed(2));
-  const grid=[max,(max+min)/2,min].map(v=>
-    `<line x1="0" y1="${Y(v).toFixed(2)}" x2="${w}" y2="${Y(v).toFixed(2)}" stroke="rgba(148,170,196,.16)" stroke-width="0.5" vector-effect="non-scaling-stroke"/>`).join('');
-  const fromTxt = opt.from || ((arr.length-1)+' 个交易日前');
-  const toTxt = opt.to || '';
-  const refLine = (typeof opt.ref==='number')
-    ? `<line x1="0" y1="${Y(opt.ref).toFixed(2)}" x2="${w}" y2="${Y(opt.ref).toFixed(2)}" stroke="#f2a93b" stroke-width="1" stroke-dasharray="3 2.5" vector-effect="non-scaling-stroke"/>`
-    : '';
-  return `<div class="spk"><div class="spk-box">
-    <div class="spk-ylab"><span>${f(max)}</span><span>${f((max+min)/2)}</span><span>${f(min)}</span></div>
-    <svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${grid}${refLine}
-      <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>
-  </div><div class="spk-xlab"><span>${fromTxt}</span><span>${toTxt}</span></div></div>`;
+  const grid=[max,(max+min)/2,min].map(v=>`<line x1="0" y1="${Y(v).toFixed(2)}" x2="${w}" y2="${Y(v).toFixed(2)}" stroke="rgba(148,170,196,.16)" stroke-width="0.5" vector-effect="non-scaling-stroke"/>`).join('');
+  const refLine = (typeof opt.ref==='number') ? `<line x1="0" y1="${Y(opt.ref).toFixed(2)}" x2="${w}" y2="${Y(opt.ref).toFixed(2)}" stroke="#f2a93b" stroke-width="1" stroke-dasharray="3 2.5" vector-effect="non-scaling-stroke"/>` : '';
+  return `<div class="spk"><div class="spk-box"><div class="spk-ylab"><span>${f(max)}</span><span>${f((max+min)/2)}</span><span>${f(min)}</span></div><svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${grid}${refLine}<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg></div><div class="spk-xlab"><span>${opt.from || ((arr.length-1)+' 个交易日前')}</span><span>${opt.to || ''}</span></div></div>`;
 }
 
 /* ============ 4. 打分逻辑 ============ */
-function dirTag(d){
-  if(d>0) return '<span class="tag b">偏多</span>';
-  if(d<0) return '<span class="tag s">偏空</span>';
-  return '<span class="tag n">中性</span>';
+function dirTag(d){ if(d>0) return '<span class="tag b">偏多</span>'; if(d<0) return '<span class="tag s">偏空</span>'; return '<span class="tag n">中性</span>'; }
+function windowLabel(){ return state.peWindow==='5y' ? '近五年' : '近十年'; }
+/* 广度组综合判定：由三个同源参数（广度、额价差、阿姆士）的不同组合给出一条评估结论。
+   方向以广度定档，额价差与阿姆士用于识别资金是否配合、是否“假红”；组内三参数仍只计一票（独立性检验）。
+   原文只给 80/20 的普涨普跌边界，未规定三参数如何组合成方向：50%~80% 一档的组合规则为本页自定，
+   取“分化·不给方向”（原文对该区间只定义为“中间分化”）；80/20 两档的方向与原文一致。
+   阈值 广度 80/20、额价差 ±10pp、阿姆士 0.85/1.15 均为本页自定。 */
+function breadthVerdict(up, sp, trin, extreme){
+  const U = (typeof up==='number' && isFinite(up)) ? up : null;
+  const S = (typeof sp==='number' && isFinite(sp)) ? sp : null;
+  const A = (typeof trin==='number' && isFinite(trin)) ? trin : null;
+  const upTxt = U===null ? '—' : (U*100).toFixed(1)+'%';
+  const spTxt = S===null ? '—' : ((S>0?'+':'')+S.toFixed(1)+'pp');
+  const aTxt  = A===null ? '—' : A.toFixed(2);
+
+  /* 阿姆士失效（全涨/全跌，分母为零）——按原文标“不适用”，方向退回看广度 */
+  if(extreme || A===null){
+    const dir = U===null?0:(U>=0.80?1:(U<=0.20?-1:0));
+    return {dir, tag:'阿姆士不适用',
+      read:`全涨或全跌，阿姆士分母为零、指标失效（照原文标“不适用”）；广度 ${upTxt}，本票方向以广度为代表。`};
+  }
+
+  const hi = U!==null && U>=0.80, lo = U!==null && U<=0.20;
+  const mh = U!==null && U>0.50 && U<0.80;      /* 家数过半但未普涨 */
+  const spPos = S!==null && S>10, spNeg = S!==null && S<-10;
+  const aLow = A<0.85, aHigh = A>1.15;
+
+  /* ① 广度 ≥80：普涨 */
+  if(hi){
+    if(spPos && aLow) return {dir:1, tag:'普涨·权重集中',
+      read:`广度 ${upTxt} 普涨，但额价差 ${spTxt}、阿姆士 ${aTxt}（<0.85）显示上涨侧用更少家数撑起更多成交额，资金集中在少数权重股，普涨含金量打折。`};
+    if(spNeg || aHigh) return {dir:1, tag:'普涨·资金背离',
+      read:`广度 ${upTxt} 普涨，但额价差 ${spTxt}、阿姆士 ${aTxt} 未配合，上涨宽度好而资金不同向，留意持续性。`};
+    return {dir:1, tag:'普涨·结构健康',
+      read:`广度 ${upTxt} 普涨，额价差 ${spTxt}、阿姆士 ${aTxt} 均在正常区，家数与资金一致，结构健康。`};
+  }
+  /* ② 广度 ≤20：普跌 */
+  if(lo){
+    if(spNeg && aHigh) return {dir:-1, tag:'普跌·资金出逃',
+      read:`广度 ${upTxt} 普跌，额价差 ${spTxt}、阿姆士 ${aTxt}（>1.15）同向偏空，成交额加速流向下跌侧，结构恶化。`};
+    return {dir:-1, tag:'普跌',
+      read:`广度 ${upTxt} 普跌，额价差 ${spTxt}、阿姆士 ${aTxt} 无一致异常，普跌。`};
+  }
+  /* ③ 家数过半但未普涨（50%~80%） */
+  if(mh){
+    if(spPos && aLow) return {dir:1, tag:'偏多·权重带动',
+      read:`广度 ${upTxt} 刚过半，额价差 ${spTxt} 且阿姆士 ${aTxt}（<0.85）显示资金强偏上涨侧，少数权重撑指数，方向偏多但结构集中。`};
+    if(spNeg && aHigh) return {dir:0, tag:'分化·量价背离',
+      read:`广度 ${upTxt} 过半，但额价差 ${spTxt}、阿姆士 ${aTxt} 指向下跌侧，量价背离，不给方向。`};
+    if(!spPos && !spNeg && !aLow && !aHigh) return {dir:0, tag:'分化·结构均衡',
+      read:`广度 ${upTxt} 过半，额价差 ${spTxt}、阿姆士 ${aTxt} 均衡，家数与资金无一致倾向，原文把该区间只定义为分化，不给方向（组合规则为本页自定）。`};
+    return {dir:0, tag:'分化·未共振',
+      read:`广度 ${upTxt} 过半，额价差 ${spTxt}、阿姆士 ${aTxt} 未同向共振，属分化区间，不给方向（组合规则为本页自定）。`};
+  }
+  /* ④ 家数不足半数（20%~50%） */
+  if(spPos) return {dir:0, tag:'假红警示',
+    read:`广度 ${upTxt} 不足半数，额价差 ${spTxt} 却为正，成交额偏向上涨侧、指数被少数权重撑起，警惕“假红”，指标不给方向。`};
+  if(spNeg && aHigh) return {dir:-1, tag:'偏空·资金出逃',
+    read:`广度 ${upTxt} 不足半数，额价差 ${spTxt}、阿姆士 ${aTxt} 同向偏空，资金流向下跌侧。`};
+  return {dir:0, tag:'震荡分化',
+    read:`广度 ${upTxt} 不足半数，额价差 ${spTxt}、阿姆士 ${aTxt} 无共振，多空均衡、震荡分化。`};
 }
+/* 稳定资金 季序列与“连续两季同向”现算。
+   数据/算法解耦：各季 hit 只存在唯一一个单独数据文件 data/stable_fund.json（hist），
+   每天的 history 记录只留本季单点；方向在这里现算——本季与上季环比同号且非零才出方向，
+   单季变化不出方向（照原文“须连续几个季度同向才有信息量”）。 */
+function sfQOf(d){ const y=+String(d).slice(0,4), m=+String(d).slice(5,7);
+  if(!y || !m) return null;
+  if(m<=3) return (y-1)+'-12-31'; if(m<=6) return y+'-03-31'; if(m<=9) return y+'-06-30'; return y+'-09-30'; }
+function sfQBack(q,k){ const y=+String(q).slice(0,4), m=+String(q).slice(5,7);
+  let n=y*4+({3:1,6:2,9:3,12:4}[m]||0)-k; const ny=Math.floor((n-1)/4), kk=(n-1)%4+1;
+  return ny+'-'+({1:'03-31',2:'06-30',3:'09-30',4:'12-31'}[kk]); }
+function sfMap(){ const out={};
+  (Array.isArray(state.sfSeries)?state.sfSeries:[]).forEach(function(it){
+    if(it && it.quarter && typeof it.hit==='number') out[String(it.quarter)]=it.hit; });
+  return out; }
+function sfChgOf(dateStr, sfRec){ const map=sfMap();
+  if(sfRec && sfRec.quarter && typeof sfRec.hit==='number') map[String(sfRec.quarter)]=sfRec.hit;
+  const dstr = dateStr || (state.snap && state.snap.tradeDate) || '';
+  const q = dstr ? sfQOf(dstr) : null;
+  const pctQ=function(a,b){ if(typeof a!=='number'||typeof b!=='number'||!b) return null; return Math.round((a-b)/b*1000)/10; };
+  if(!q) return {dir:0, chg:null, prevChg:null, hit:(sfRec&&typeof sfRec.hit==='number'?sfRec.hit:null), q:null};
+  const q1=sfQBack(q,1), q2=sfQBack(q,2);
+  const h0=(typeof map[q]==='number')?map[q]:null, h1=(typeof map[q1]==='number')?map[q1]:null, h2=(typeof map[q2]==='number')?map[q2]:null;
+  const chg=(h0!==null&&h1!==null)?pctQ(h0,h1):null;
+  const prevChg=(h1!==null&&h2!==null)?pctQ(h1,h2):null;
+  let dir=0;
+  if(chg!==null&&prevChg!==null&&chg!==0&&prevChg!==0&&((chg>0)===(prevChg>0))) dir=chg>0?1:-1;
+  return {dir:dir, chg:chg, prevChg:prevChg, hit:(h0!==null?h0:(sfRec&&typeof sfRec.hit==='number'?sfRec.hit:null)), q:q}; }
 function compute(){
-  const s = state.snap, m = state.manual, b = s.breadth;
-  const gc = s.gc007 ? s.gc007.value : null;
+  const s = state.snap, b = s.breadth;
   const y  = s.yields || {};
-  const spread = (typeof y.spreadBp === 'number') ? y.spreadBp : m.spread;
-  const pe = (typeof s.pePct === 'number') ? s.pePct : m.pePct;
-  const erp = (typeof s.erp === 'number') ? s.erp : null;
+  const spread = (typeof y.spreadBp === 'number') ? y.spreadBp : null;
+  const pe = (typeof s.pePct === 'number') ? s.pePct : null;
+  const mktErp = (s.mktErp && typeof s.mktErp.value === 'number') ? s.mktErp.value : null;
 
-  /* 期权 PCR：量口径（成交量）与仓口径（持仓量），都取自中金所股指期权 */
-  const pcVol = (s.pcr && typeof s.pcr.vol === 'number') ? s.pcr.vol : null;
-  const pcOi  = (s.pcr && typeof s.pcr.oi === 'number') ? s.pcr.oi : null;
-  const prevOf = k => {
-    if(state.prevSnap && state.prevSnap.pcr && typeof state.prevSnap.pcr[k] === 'number') return state.prevSnap.pcr[k];
-    if(s.pcrPrev && typeof s.pcrPrev[k] === 'number') return s.pcrPrev[k];
-    return null;
-  };
-  const pcrNow = (m.pcr !== null) ? m.pcr : pcVol;        // 量口径当前值
-  const pcrPrevV = (m.pcrPrev !== null) ? m.pcrPrev : prevOf('vol');
-  const pcrOiNow = pcOi;                                   // 仓口径当前值
-  const pcrOiPrev = prevOf('oi');
-  const pcrOiChg = (pcrOiNow!==null && pcrOiPrev!==null && pcrOiPrev>0) ? (pcrOiNow-pcrOiPrev)/pcrOiPrev*100 : null;
+  /* 环境层 —— 三组都只描述资金松紧 */
+  const bondDown = s.bond ? s.bond.chg20 : 0;
 
-  /* ---- 环境层：三组 ---- */
-  const bondDown = s.bond ? s.bond.chg20 : 0;               // >0 表示国债指数涨、利率下行
+  /* A 组：估值 × 利率（原文只有沪深300 PE 历史分位 + 10Y 国债收益率两个数，不含 ERP） */
   const peDir = pe===null?0:(pe<40?1:(pe>70?-1:0));
-  const erpDir = erp===null?0:(erp>=5?1:(erp<=3.5?-1:0));
   const rateDir = bondDown>0.15?1:(bondDown<-0.15?-1:0);
-  const valDir = erp!==null ? erpDir : peDir;
-  const g1 = { name:'估值 × 利率', dir: null, parts:[] };
-  g1.parts.push({t:'股债收益差 ERP', v: erp===null?'待录':num(erp,2)+'%', d:erpDir});
-  g1.parts.push({t:'沪深300 PE 分位', v: pe===null?(s.peSamples?('样本 '+s.peSamples+' 天'):'待录'):num(pe,0)+'%', d:peDir});
-  g1.parts.push({t:'10Y国债方向（国债指数20日）', v: pctTxt(bondDown), d:rateDir});
-  if(erp!==null || pe!==null || s.bond) g1.dir = (valDir+rateDir)>0?1:((valDir+rateDir)<0?-1:0);
+  const g1 = { name:'估值 × 利率', dir:null, parts:[] };
+  g1.parts.push({t:'沪深300 PE 历史分位', v: pe===null?(s.peSamples?('样本 '+s.peSamples+' 天'):'待录'):num(pe,0)+'%', d:peDir});
+  g1.parts.push({t:'10Y 国债收益率方向（国债指数 20 日）', v: pctTxt(bondDown), d:rateDir});
+  if(pe!==null || s.bond) g1.dir = (peDir+rateDir)>0?1:((peDir+rateDir)<0?-1:0);
 
-  const g2 = { name:'银行间资金', dir:null, parts:[] };
+  /* B 组：银行体系资金价格（核心 DR007；辅助＝一年期同业存单利率、央行公开市场操作） */
+  const g2 = { name:'银行体系资金价格', dir:null, parts:[] };
   const pol = policyAt(s.tradeDate);
-  const diff = gc===null?null:(gc-pol);
-  let g2d = 0;
-  if(diff!==null) g2d = diff<=0?1:(diff<=0.10?0:-1);
-  g2.parts.push({t:'7天资金价格 vs 政策利率', v: gc===null?'待录':(num(gc,2)+'% / '+pol.toFixed(2)+'%'), d:g2d});
+  const dr = s.dr007 ? s.dr007.value : null;
+  const diff = dr===null?null:(dr-pol);
+  let g2d = 0; if(diff!==null) g2d = diff<=0?1:(diff<=0.10?0:-1);
+  const cdV = (s.shibor1y && typeof s.shibor1y.value==='number') ? s.shibor1y.value : null;
+  const omoV = (s.omo && typeof s.omo.net==='number') ? s.omo.net : null;
+  g2.parts.push({t:'DR007 vs 政策利率', v: dr===null?'待补':(num(dr,2)+'% / '+pol.toFixed(2)+'%'), d:g2d});
+  g2.parts.push({t:'一年期同业存单利率（辅助）', v: cdV===null?'待补':num(cdV,2)+'%', d:0});
+  g2.parts.push({t:'央行公开市场操作（辅助）', v: omoV===null?'待补':((omoV>0?'净投放 ':'净回笼 ')+Math.abs(omoV)+' 亿元'), d:0});
   g2.dir = diff===null?null:g2d;
 
-  const g3 = { name:'汇率与利差', dir:null, parts:[] };
+  /* C 组：汇率与美元息差（中美国债利差、USDCNH、CNH HIBOR） */
+  const g3 = { name:'汇率与美元息差', dir:null, parts:[] };
   const spDir = spread===null?0:(spread<=-250?-1:(spread>=-150?1:0));
   const cnh = (s.usdcnh && typeof s.usdcnh.chg20 === 'number') ? s.usdcnh.chg20 : 0;
   const cnhDir = cnh>1?-1:(cnh<-1?1:0);
-  g3.parts.push({t:'中美国债利差', v: spread===null?'待录':(spread>0?'+':'')+spread+'bp', d:spDir});
-  g3.parts.push({t:'USDCNH 20日', v: pctTxt(cnh), d:cnhDir});
+  const hibV = (s.cnhHibor && typeof s.cnhHibor.value==='number') ? s.cnhHibor.value : null;
+  g3.parts.push({t:'中美国债利差', v: spread===null?'待补':((spread>0?'+':'')+spread+'bp'), d:spDir});
+  g3.parts.push({t:'USDCNH 20 日', v: spread===null&&!s.usdcnh?'待补':pctTxt(cnh), d:cnhDir});
+  g3.parts.push({t:'CNH HIBOR（离岸拆借·辅助）', v: hibV===null?'待补':num(hibV,2)+'%', d:0});
   if(spread!==null || s.usdcnh) g3.dir = (spDir+cnhDir)>0?1:((spDir+cnhDir)<0?-1:0);
 
   const envGroups=[g1,g2,g3];
   const known = envGroups.filter(g=>g.dir!==null);
-  const loose = known.filter(g=>g.dir>0).length;
-  const tight = known.filter(g=>g.dir<0).length;
+  const loose = known.filter(g=>g.dir>0).length, tight = known.filter(g=>g.dir<0).length;
   let envState, envTxt;
   if(known.length===0){ envState='unk'; envTxt='数据不足'; }
   else if(tight>=2 && tight>loose){ envState='bear'; envTxt='偏紧'; }
   else if(loose>=2 && loose>tight){ envState='bull'; envTxt='偏松'; }
   else { envState='neu'; envTxt='中性'; }
 
-  /* ---- 结构层：六项 ---- */
-  const rows=[];
-  const extreme = (b.upRatio>=0.95 || b.upRatio<=0.05);   // 全涨或全跌：TRIN、占比类指标失效
-  // 1 基差（简单 + 年化）
-  const bp = s.if? s.if.basisPct : null;
+  /* 结构层：六项体检（估值位置、股债利差、稳定资金、IF基差、宽基ETF份额、恒生指数） */
+  const rows = [];
+  const extreme = (b.upRatio>=0.95 || b.upRatio<=0.05);
+  const bp = s.if ? s.if.basisPct : null;
+  const ifNear = (s.if && s.if.near) ? s.if.near : null;
+  const ifNext = (s.if && s.if.next) ? s.if.next : null;
+  const nrAnn = (ifNear && ifNear.comparable && typeof ifNear.ann==='number') ? ifNear.ann : null;
+  const nxAnn = (ifNext && ifNext.comparable && typeof ifNext.ann==='number') ? ifNext.ann : null;
+  const refAnn = (nrAnn!==null) ? nrAnn : nxAnn;
+  const ifDiv = (nrAnn!==null && nxAnn!==null) ? (nrAnn - nxAnn) : null;
   const exp = ifExpiry(s.tradeDate);
   const dte = daysTo(s.tradeDate, exp);
   const bpAnn = (bp!==null && dte && dte>0) ? bp * 365 / dte : null;
-  rows.push({k:'股指期货基差', v: bp===null?'—':num(bp,2)+'%'+(bpAnn!==null?'（年化 '+num(bpAnn,1)+'%）':''),
-    d: bp===null?0:(bp<=-0.4?-1:(bp>=0.05?1:0)), na: bp===null,
-    note:'IF主连 − 沪深300，年化＝基差/现货×365/距交割天数（当日 '+ (dte!==null?dte+' 天':'—') +' 到期，交割日 '+ (exp||'—') +'）。贴水扩大＝套保/对冲需求强，升水＝情绪偏暖；临近交割年化会被放大，看趋势别看单日。判定仍用简单基差率。'});
-  // 2 上涨家数占比
-  rows.push({k:'上涨家数占比', v:(b.upRatio*100).toFixed(1)+'%',
-    d: extreme?0:(b.upRatio>=0.6?1:(b.upRatio<=0.4?-1:0)), na: extreme,
-    note: extreme ? '今日全涨或全跌，占比类指标没有区分度，按失效处理（不投票）。'
-                 : '指数涨不等于个股涨；只有少数权重拉指数时，这个数会很低。'});
-  // 3 上涨成交额占比
-  rows.push({k:'上涨成交额占比', v:(b.upAmtRatio*100).toFixed(1)+'%',
-    d: extreme?0:(b.upAmtRatio>=0.55?1:(b.upAmtRatio<=0.45?-1:0)), na: extreme,
-    note: extreme ? '全涨或全跌，涨跌额占比失真，按失效处理。'
-                 : '与上涨家数占比对比看量价是否背离：涨的家数多、成交额少，是资金在撤。'});
-  // 4 TRIN
-  rows.push({k:'阿姆氏指标 TRIN', v:num(b.trin,2),
-    d: extreme?0:(b.trin<=0.85?1:(b.trin>=1.15?-1:0)), na: extreme,
-    note: extreme ? '全涨或全跌时 TRIN 分母趋近 0，数值不可用，按失效处理。'
-                 : '(涨家数/跌家数) ÷ (涨额/跌额)。<0.85 上涨有量支撑，>1.15 说明下跌股占着成交额。'});
-  // 5 涨跌停比
-  const zdr = b.dt>0 ? b.zt/b.dt : (b.zt>0?9.9:1);
-  rows.push({k:'涨停 / 跌停家数', v: b.zt+' / '+b.dt,
-    d: zdr>=3?1:(zdr<=1?-1:0),
-    note:'短线的赚钱效应与恐慌度，极端值只看方向不看绝对值。'});
-  // 6 PCR（量 / 仓 双口径）
-  let pcrD=0;
-  if(state.pcrMode!=='vol' && pcrOiNow!==null && pcrOiChg!==null){
-    pcrD = pcrOiChg<-3?1:(pcrOiChg>3?-1:0);           // 仓口径变化 ≥3% 才算数
-  } else if(pcrNow!==null && pcrPrevV!==null && pcrPrevV>0){
-    const ch=(pcrNow-pcrPrevV)/pcrPrevV;
-    pcrD = ch<-0.1?1:(ch>0.1?-1:0);                    // 仓口径缺失时退回量口径
-  }
-  rows.push({k:'期权 PCR（量/仓）',
-    v: (pcrNow===null?'—':num(pcrNow,2)) + (pcrOiNow!==null?' / '+num(pcrOiNow,2):' / —'),
-    d: pcrD, na: pcrNow===null,
-    note:'中金所股指期权认沽÷认购：量口径＝成交量比，仓口径＝持仓量比。量口径每天大起大落（对冲盘当天进出），仓口径慢、更能代表真实仓位，判定以仓口径为主（±3%），量口径作对照。' });
-  const bearN = rows.filter(r=>r.d<0).length, bullN = rows.filter(r=>r.d>0).length;
-  let strState, strTxt;
-  if(bearN>=3){ strState='bear'; strTxt='偏空'; }
-  else if(bullN>=4){ strState='bull'; strTxt='偏多'; }
-  else { strState='neu'; strTxt='不偏空'; }
 
-  /* ---- 波动层：三票 ---- */
-  const v1 = extreme ? 0 : ((b.upRatio>=0.55 && b.trin<=1.0) ? 1 : ((b.upRatio<=0.45 || b.trin>=1.15) ? -1 : 0));
+  /* 1 估值位置：两个比值——总市值/GDP 与 全市场等权PE分位（窗口可切换），不看沪深300 */
+  const eq = s.eqPe || null;
+  const eqPct = eq ? (state.peWindow==='5y' ? (typeof eq.pct5y==='number'?eq.pct5y:null) : (typeof eq.pct10y==='number'?eq.pct10y:null)) : null;
+  const mc = (s.mktCapGdp && typeof s.mktCapGdp.ratio==='number') ? s.mktCapGdp.ratio : null;
+  const eqDir = eqPct===null?0:(eqPct<40?1:(eqPct>70?-1:0));
+  const mcDir = mc===null?0:(mc<0.6?1:(mc>1.0?-1:0));
+  const valSum = (eqPct!==null?eqDir:0) + (mc!==null?mcDir:0);
+  const valPos = valSum>0?1:(valSum<0?-1:0);
+  rows.push({
+    k:'估值位置', v: eqPct===null?'待录':(num(eqPct,1)+'%（'+windowLabel()+'分位）'),
+    d: valPos, na:(eqPct===null && mc===null),
+    sub:[
+      {t:'全市场总市值 / GDP', v: mc===null?'待录':mc.toFixed(2)},
+      {t:'全市场等权 PE 历史分位（'+windowLabel()+'）', v: eqPct===null?'待录':num(eqPct,1)+'%'}
+    ],
+    note:'不看沪深300（加权指数易被权重股撑得好看），看两个比值——全市场总市值÷GDP、全市场等权市盈率历史分位。分位低＝偏便宜、分位高＝偏贵，只是背景，估值低不等于马上涨。分位窗口取近十年与近五年可能差出一大截。',
+    term:'2–3 个月',
+    fail:'窗口切换或数据来源改变导致两项比值下结论变化时，重写本项'
+  });
+
+  /* 2 股债利差：全市场加权PE倒数 − 10Y，画标准差上/下轨；样本不足标“轨道待建”，不套经验阈值 */
+  let erpD = 0;
+  const erpHist = Array.isArray(s.mktErpHist) ? s.mktErpHist.filter(v=>typeof v==='number') : [];
+  const erpTrack = [];
+  if(mktErp!==null && erpHist.length>=20){
+    const m = erpHist.reduce((a,c)=>a+c,0)/erpHist.length;
+    const sd = Math.sqrt(erpHist.reduce((a,c)=>a+(c-m)*(c-m),0)/erpHist.length);
+    erpD = mktErp > m+sd ? 1 : (mktErp < m-sd ? -1 : 0);
+    erpTrack.push({t:'标准差轨道（±1σ）', v:`均值 ${m.toFixed(2)}%　[${(m-sd).toFixed(2)}%, ${(m+sd).toFixed(2)}%]`});
+    erpTrack.push({t:'当前位置', v: (mktErp>m+sd?'上穿上轨':(mktErp<m-sd?'跌穿下轨':'轨道内（噪音段）'))});
+  } else {
+    erpD = 0;
+    erpTrack.push({t:'标准差轨道', v: mktErp===null?'数据不足':'历史样本不足，轨道待建'});
+  }
+  rows.push({
+    k:'股债利差', v: mktErp===null?'待录':num(mktErp,2)+'%', d:erpD, na:mktErp===null,
+    sub:erpTrack,
+    note:'把全市场加权市盈率换成盈利收益率（即市盈率倒数）减 10Y 国债收益率，再画标准差上/下轨；利差越高股票相对债券越便宜、跌穿下轨说明债券更有吸引力。轨道是区域不是当天反转信号，上穿后可能磨很久、下穿后也会回摆，中间段是噪音不拿来下结论。',
+    term:'2–3 个月',
+    fail:'轨道穿越后磨着或回摆时不重做；历史样本补足后重算轨道并重写本项'
+  });
+
+  /* 3 稳定资金：中央汇金 + 中证金融季度持仓
+     数据/算法解耦：各季 hit 存于单独数据文件 data/stable_fund.json（hist），history 记录只留本季单点；
+     方向（本季与上季环比是否同向）由本页现算——单季变化不出方向（照原文“须连续几个季度同向才有信息量”）。 */
+  const sf = s.stableFund;
+  const sfC = sfChgOf(s.tradeDate || state.viewDate || '', sf);
+  const sfHit = (sf && typeof sf.hit==='number') ? sf.hit : sfC.hit;
+  let sfV = '待录';
+  if(typeof sfHit==='number'){
+    sfV = '汇金/证金在场 '+sfHit+' 家';
+    if(sfC.chg!==null && sfC.prevChg!==null){
+      sfV += '，连续两季'+(sfC.chg>0?'增持':'减持')+'（本季 '+(sfC.chg>0?'+':'')+sfC.chg.toFixed(1)+'%、上季 '+(sfC.prevChg>0?'+':'')+sfC.prevChg.toFixed(1)+'%）';
+    } else if(sfC.chg!==null){
+      sfV += '，本季环比 '+(sfC.chg>0?'+':'')+sfC.chg.toFixed(1)+'%（上季环比缺失，暂不出方向）';
+    } else {
+      sfV += '，季序列不足，暂不出方向';
+    }
+  }
+  /* 三格布局（稳定资金行）：把数值按「，」与括号切成不可拆的小段，避免中文被逐字压成竖排。
+     断点只取两处：①「（」之前；②「，」之后（括号内的「，」不切）。
+     段首不放「，」，是为避开「）」→「，」这类中文禁则边界（浏览器那里不许断行、会横向溢出）。 */
+  if(sfV && sfV.indexOf('<span') < 0){
+    var _sd = 0;
+    sfV = '<span style="white-space:nowrap">' + sfV.replace(/（|）|，/g, function(ch){
+      if(ch === '（'){ _sd++; return '</span><span style="white-space:nowrap">（'; }
+      if(ch === '）'){ _sd--; return ch; }
+      return _sd > 0 ? ch : '，</span><span style="white-space:nowrap">';
+    }) + '</span>';
+  }
+  rows.push({
+    k:'稳定资金', wide:true, v: sfV, d: sfC.dir, na: (typeof sfHit!=='number') || (sfC.chg===null || sfC.prevChg===null),
+    chart: sfCurveChart(sfQOf(s.tradeDate || state.viewDate || '')),
+    note:'只看中央汇金与中证金融按季度公布的持仓，无官方统一口径，按前十大股东名单逐季汇总，不同来源数字会不一样。滞后是绕不开的问题（季报 4/30、半年报 8/31、三季报 10/31、年报次年 4/30），但长钱掉头要三到半年。市值不等于增持、家数不等于持仓。方向由本页按季序列现算（季序列存于单独数据文件 data/stable_fund.json）：本季与上季环比同向才出方向，单季变化不出方向。',
+    term:'2–3 个月（跟随季报节奏，滞后可接受）',
+    fail:'单季波动可能来自送转、减持、规则或口径调整；须连续几个季度同向才有信息量，单季变化不重做'
+  });
+
+  /* 4 IF 基差：判定用年化基差率 */
+  rows.push({
+    k:'IF基差', wide:true, v: ifNear
+      ? ('<span style="white-space:nowrap">近月 IF'+ifNear.code+' '+num(ifNear.basisPct,2)+'%'
+         +(nrAnn!==null?'（年化 '+num(nrAnn,1)+'%）':(ifNear.comparable===false?'（临近交割·年化不可比）':''))+'</span>'
+         +(ifNext?('<br><span style="white-space:nowrap">次月 IF'+ifNext.code+' '+num(ifNext.basisPct,2)+'%'
+            +(nxAnn!==null?'（年化 '+num(nxAnn,1)+'%）':(ifNext.comparable===false?'（临近交割·年化不可比）':''))+'</span>'):''))
+      : (bp===null?'待录':num(bp,2)+'%'+(bpAnn!==null?'（主连年化 '+num(bpAnn,1)+'%）':'')),
+    d: (refAnn!==null)
+      ? ((ifDiv!==null && ifDiv<=-2) ? -1
+         : ((ifDiv!==null && ifDiv>=2) ? 1 : (refAnn<=-15?-1:(refAnn>=0?1:0))))
+      : ((bpAnn===null)?0:(bpAnn<=-15?-1:(bpAnn>=0?1:0))),
+    na: bp===null && !ifNear,
+    chart: ifCurveChart((s.if && s.if.curve) || null),
+    note:'基差率＝（期货−现货）/现货（贴水为负），再按距交割天数年化。贴水越深＝期货端定价越弱（套保盘愿付更高成本对冲），收敛转升水说明对冲需求在减弱。按真实合约分别年化后做近月与次月对比：近月年化明显更深＝近端对冲压力更大，两者接近＝无明显分化（主连 IF0 随持仓切换标的、与到期日错配，只作参考）。分红、资金成本、到期日三个干扰项要一并考虑，不能只看一天；距交割 ≤5 天时年化不可比，只读基差率不读年化。',
+    term:'几天到两周（短期读数）',
+    fail:'只取单日、未年化、未扣分红与资金成本时不下结论；跨到期日须重算'
+  });
+
+  /* 5 宽基 ETF 份额：19 只主流宽基 ETF 份额变化标准化后加权 */
+  const es = s.etfShare;
+  rows.push({
+    k:'宽基ETF份额', v: es ? num(es.chg20,1)+'%' : '待录', d: es ? (es.chg20>2?1:(es.chg20<-2?-1:0)) : 0, na: !es,
+    note:'最容易看错的是成交量（全市场合力、可对敲、分不清谁在买），要看份额变化速率——把 19 只主流宽基 ETF 的份额变化标准化后加权，跌破下轨＝被动资金撤离、升破上轨＝合力流入。原始份额不能直接用，分红、拆分、联接基金转换会让份额突变；份额增加也不等于主动买入（套利、做市、联接、申赎都会推份额）。',
+    term:'2–3 个月',
+    fail:'遇大额分红、拆分、联接基金转换造成的份额突变不重做；须做加权与速率处理后再判'
+  });
+
+  /* 6 恒生指数：只看香港，验证器不是因果 */
+  const hs = s.hsi;
+  rows.push({
+    k:'恒生指数', v: hs ? num(hs.chg20,1)+'%' : '待录', d: hs ? (hs.chg20>1?1:(hs.chg20<-1?-1:0)) : 0, na: !hs,
+    note:'只看香港，不看隔夜美股、日股、韩股；香港是大陆的先行市场，恒指往往领先 A 股一到两个月。恒指破位＝外部风险偏好收缩、企稳转强＝外部条件改善，但它是验证器不是因果。领先关系并不稳定（历史上领先/同步/滞后都有），看趋势和破位、不看一天；港元跟美元挂钩，美元流动性会经香港传导。',
+    term:'2–3 个月',
+    fail:'把领先关系当固定规律不重做；单日波动不重做，须看趋势与破位'
+  });
+
+  const bearN = rows.filter(r=>r.d<0).length;
+  const bullN = rows.filter(r=>r.d>0).length;
+  const validN = rows.filter(r=>!r.na).length;
+  const totalN = rows.length;
+  let strState, strTxt;
+  if(validN < 4){ strState='unk'; strTxt='观察（覆盖率不足）'; }
+  else if(bearN>=4){ strState='bear'; strTxt='位置偏空'; }
+  else if(bullN>=4){ strState='bull'; strTxt='位置偏多'; }
+  else { strState='neu'; strTxt='位置中性'; }
+
+  /* 波动层：五参数（广度、额价差、阿姆士、量比、PCR）——只输出各票方向，不生成买卖结论 */
+  const breadthDir = extreme ? 0 : (b.upRatio>=0.80?1:(b.upRatio<=0.20?-1:0));
+  const spreadPP = (b.upAmtRatio - b.upRatio) * 100;
+  const spreadDir = extreme ? 0 : (spreadPP>10?1:(spreadPP<-10?-1:0));
+  const trinDir = extreme ? 0 : (b.trin<=0.85?1:(b.trin>=1.15?-1:0));
+  /* 广度组综合结论：广度 + 额价差 + 阿姆士 的不同组合 → 一条评估结论 */
+  const breadthGroup = breadthVerdict(b.upRatio, spreadPP, b.trin, extreme);
   const idx300 = (s.indices && s.indices[1]) ? s.indices[1] : null;
   const liangbi = idx300 && typeof idx300.liangbi==='number' ? idx300.liangbi : null;
   const liangbi5 = idx300 && typeof idx300.liangbi5==='number' ? idx300.liangbi5 : null;
-  const v2 = liangbi===null?0:(liangbi>=1.0?1:(liangbi<=0.85?-1:0));
-  /* 量价配合：量比单独看没意义，必须跟涨跌方向一起看（第三集「涨得实不实」） */
-  const pct300 = idx300 && typeof idx300.pct==='number' ? idx300.pct : null;
-  let lbTag = '量价中性', lbCls = 'x';
-  if(liangbi!==null && pct300!==null){
-    if(pct300>0 && liangbi<0.85){ lbTag='涨但缩量·虚涨'; lbCls='s'; }
-    else if(pct300<0 && liangbi>1.05){ lbTag='跌且放量·出货'; lbCls='s'; }
-    else if(pct300>=0 && liangbi>=1.0){ lbTag='放量上涨·涨得实'; lbCls='b'; }
-    else if(pct300<0 && liangbi<=0.9){ lbTag='缩量下跌·抛压轻'; lbCls='x'; }
-    else if(pct300<0 && liangbi>=0.9){ lbTag='温和放量下跌'; lbCls='s'; }
-    else { lbTag='缩量整理'; lbCls='x'; }
-  }
-  const lbAll = (b && typeof b.liangbi==='number') ? b.liangbi : null;
-  let v3=0;
-  if(state.pcrMode!=='vol' && pcrOiNow!==null && pcrOiChg!==null){
-    v3 = pcrOiChg<-3?1:(pcrOiChg>3?-1:0);              // 仓口径：±3% 才算变化
-  } else if(pcrNow!==null && pcrPrevV!==null && pcrPrevV>0){
-    const ch=(pcrNow-pcrPrevV)/pcrPrevV;
-    v3 = ch<-0.05?1:(ch>0.05?-1:0);                    // 仓口径缺失时退回量口径
-  }
-  /* 三票中性时含义不同，标签必须分开写，否则都叫「弃权」看不出一票为什么不计 */
-  const volMid = k => {
-    if(k==='①'){
-      if(extreme) return {t:'失效', s:'全涨或全跌，宽度没有区分度'};
-      const upB = b.upRatio>=0.55, dnB = b.upRatio<=0.45, trinB = b.trin<=1.0, trinS = b.trin>=1.15;
-      const s = `涨家 ${num(b.upRatio*100,0)}% · TRIN ${num(b.trin,2)}`;
-      if((upB && !trinB) || (dnB && !trinS)) return {t:'未同向', s: s+'，两个方向打架'};
-      return {t:'都在中性带', s};
-    }
-    if(k==='②'){
-      return liangbi===null ? {t:'无数据', s:'K 线不足 22 根'}
-                            : {t:'未达阈值', s:`${num(liangbi,2)} 落在 0.85–1.0 之间`};
-    }
-    if(state.pcrMode==='vol'){
-      const ch = (pcrNow!==null && pcrPrevV) ? (pcrNow-pcrPrevV)/pcrPrevV*100 : null;
-      return ch===null ? {t:'缺前值', s:'没有上一交易日 PCR'}
-                       : {t:'无变化', s:`较昨 ${(ch>0?'+':'')+ch.toFixed(1)}%，阈值 ±5%`};
-    }
-    return pcrOiChg===null ? {t:'缺前值', s:'没有上一交易日 PCR'}
-                           : {t:'无变化', s:`较昨 ${(pcrOiChg>0?'+':'')+pcrOiChg.toFixed(1)}%，阈值 ±3%`};
-  };
-  const votes=[{k:'① 宽度（涨家占比＋TRIN）',v:v1,na:extreme,mid:volMid('①')},
-               {k:'② 量比（沪深300 / 20日均量）',v:v2,mid:volMid('②'),
-                desc:'这一票只看量能强弱（≥1.0 放量偏多、≤0.85 缩量偏空），不看涨跌方向；量价配不配合看下一行，两者结论可以相反。'},
-               {k:'③ 期权 PCR 变化（'+(state.pcrMode==='vol'?'量':'仓')+'口径）',v:v3,mid:volMid('③')}];
-  const upV = votes.filter(x=>x.v===1).length, dnV = votes.filter(x=>x.v===-1).length;
-  const avail = votes.filter(x=>x.v!==0 || (x.k.startsWith('③') && pcrNow!==null));
-  let volState, volTxt;
-  if(dnV>=2){ volState='bear'; volTxt='看空'; }
-  else if(upV>=2 && dnV===0){ volState='bull'; volTxt='看多'; }
-  else { volState='neu'; volTxt='中性'; }
+  const upRatio = b.upRatio;
 
-  /* ---- 综合 ---- */
-  const envOk = envState!=='bear';
-  const strOk = strState!=='bear';
-  const volOk = volState==='bull';
-  const buyReady = envOk && strOk && volOk;
-  const sellReady = (!envOk) || (!strOk) || (volState==='bear');
+  /* 量比 × 广度（放量+广度高＝真参与，缩量+广度高＝动能衰减） */
+  const lbState = liangbi===null?0:(liangbi>=1.0?1:(liangbi<=0.85?-1:0));
+  const bdState = upRatio>=0.80?1:(upRatio<=0.20?-1:0);
+  let liangbiDir = 0, liangbiRead = '量比或广度缺失，不给方向';
+  if(lbState>0 && bdState>0){ liangbiDir = 1; liangbiRead = '放量 + 广度高 → 全市场真参与'; }
+  else if(lbState<0 && bdState>0){ liangbiDir = -1; liangbiRead = '缩量 + 广度高 → 动能衰减'; }
+  else if(lbState>0 && bdState<0){ liangbiDir = 0; liangbiRead = '放量 + 广度窄 → 权重在换手（不给方向）'; }
+  else if(lbState<0 && bdState<0){ liangbiDir = 0; liangbiRead = '缩量 + 广度窄 → 没人玩（不给方向）'; }
+  else { liangbiDir = 0; liangbiRead = '量比或广度处在中间档，不给方向'; }
+
+  /* PCR：分品种各算各的，不合并；判定取沪深300(IO) 仓口径 3 日趋势
+     数据/算法解耦：数据侧只落盘原始 vol/oi；3 日趋势(oi3)与单日变化(volChg/oiChg)在本页按 history 前两日现算 */
+  const pcrRaw = (s.pcr && Array.isArray(s.pcr.items) && s.pcr.items.length) ? s.pcr.items
+                : ((s.pcr && (typeof s.pcr.vol==='number' || typeof s.pcr.oi==='number')) ? [{code:'IO', name:'沪深300', vol:s.pcr.vol, oi:s.pcr.oi}] : []);
+  const pcrItems = pcrRaw.map(x=>{
+    const e = {code:x.code, name:x.name, vol:x.vol, oi:x.oi};
+    const pctR = (a,b,dec)=>{ if(typeof a!=='number'||typeof b!=='number'||!b) return null;
+      const f=Math.pow(10,dec); return Math.round((a-b)/b*100*f)/f; };
+    const p1 = pcrPrevPick(state.pcrHist && state.pcrHist[0], x.code);
+    const p2 = pcrPrevPick(state.pcrHist && state.pcrHist[1], x.code);
+    if(p1){
+      const v = pctR(e.vol, p1.vol, 1); if(v !== null) e.volChg = v;
+      const o = pctR(e.oi,  p1.oi,  1); if(o !== null) e.oiChg  = o;
+    }
+    if(p2){ const o = pctR(e.oi, p2.oi, 3); if(o !== null) e.oi3 = o; }
+    return e;
+  });
+  const pcrMain = pcrItems.find(x=>x.code==='IO') || pcrItems[0] || null;
+  let pcrDir = 0, pcrRead = '分品种 PCR 数据待补，本票弃权。';
+  if(pcrMain){
+    const oi3 = typeof pcrMain.oi3==='number' ? pcrMain.oi3 : null;
+    if(state.pcrMode!=='vol' && oi3!==null){
+      pcrDir = oi3<-1.5?1:(oi3>3?-1:0);
+      pcrRead = `沪深300(IO) 仓口径 3 日趋势 ${(oi3>0?'+':'')+oi3.toFixed(1)}%：` +
+        (pcrDir>0?'认沽÷认购走低、防守需求减弱，偏多。':(pcrDir<0?'认沽÷认购抬升、防守需求上升，偏空。':'落在中间档，量与仓未共振，不给方向。'));
+    } else if(typeof pcrMain.volChg==='number'){
+      pcrDir = pcrMain.volChg<-5?1:(pcrMain.volChg>5?-1:0);
+      pcrRead = `沪深300(IO) 量口径 3 日变化 ${(pcrMain.volChg>0?'+':'')+pcrMain.volChg.toFixed(1)}%：` +
+        (pcrDir>0?'认沽÷认购走低，偏多。':(pcrDir<0?'认沽÷认购抬升，偏空。':'中间档，不给方向。'));
+    } else {
+      pcrRead = '分品种 PCR 缺 3 日趋势数据，本票弃权。';
+    }
+  }
+
+  const v1 = breadthGroup.dir, v2 = liangbiDir, v3 = pcrDir;
+  const upV = [v1,v2,v3].filter(x=>x===1).length;
+  const dnV = [v1,v2,v3].filter(x=>x===-1).length;
+  const volTxt = `偏多 ${upV} · 偏空 ${dnV}`;
+  const volState = upV>=2 && dnV===0 ? 'bull' : (dnV>=2 ? 'bear' : 'neu');
+
+  /* ===== 顶底判定（TBM v4）：位置 × 反转 × 背离，独立模块，只计数不写回 =====
+     位置＝此前是否处于极端（慢变量/窗口）；确认＝当日量价，方向由位置决定；
+     两者同向才出候选，单独出现只写观察。改动只在本块，不写回数据文件。 */
+  const tbm = (function(){
+    const ok = x => (typeof x === 'number' && isFinite(x));
+    const sig = [];
+    const add = (cls, name, dir, avail, detail) => sig.push({cls:cls, name:name, dir:dir, avail:avail, detail:detail});
+
+    /* ADL 与指数价窗口：由 state.adlHist（时间倒序）现算 */
+    const padl = (function(){
+      const raw = Array.isArray(state.adlHist) ? state.adlHist.slice().reverse() : [];
+      if(raw.length < 6) return null;
+      const adls = [], ps = [];
+      let cum = 0, badP = false;
+      raw.forEach(r=>{
+        const up = ok(r.up) ? r.up : 0, dn = ok(r.down) ? r.down : 0;
+        const tot = (up + dn) || 1;
+        cum += (up - dn) / tot;
+        adls.push(cum);
+        if(!ok(r.p)) badP = true; else ps.push(r.p);
+      });
+      if(badP) return null;
+      const n = adls.length, W = Math.min(20, n - 1);
+      const lastP = ps[n-1], lastA = adls[n-1];
+      const hiP = Math.max.apply(null, ps.slice(n-1-W, n-1));
+      const loP = Math.min.apply(null, ps.slice(n-1-W, n-1));
+      const hiA = Math.max.apply(null, adls.slice(n-1-W, n-1));
+      const loA = Math.min.apply(null, adls.slice(n-1-W, n-1));
+      return {len:n, adls:adls, ps:ps, idxHigh:lastP>=hiP, idxLow:lastP<=loP, adlHigh:lastA>=hiA, adlLow:lastA<=loA};
+    })();
+
+    /* ---- 位置组：此前是否处于极端（慢变量/窗口）---- */
+    const ep = s.eqPe || {};
+    const epPct = ok(ep.pct10y) ? ep.pct10y : (ok(ep.pct5y) ? ep.pct5y : null);
+    let e1 = 0, e1v = [], e1a = false;
+    if(epPct !== null){ e1a = true; e1v.push('估值十年分位 ' + epPct.toFixed(0) + '%'); if(epPct <= 20) e1 = 1; else if(epPct >= 80) e1 = -1; }
+    add('位置','E1 估值位置', e1, e1a, e1v.length ? (e1v.join(' · ') + (e1 === 0 ? '　未入极端区' : '')) : '待补（估值分位未接入）');
+
+    const erpH = (s.mktErpHist && Array.isArray(s.mktErpHist)) ? s.mktErpHist.filter(ok) : [];
+    const erpNow = (s.mktErp && ok(s.mktErp.value)) ? s.mktErp.value : (erpH.length ? erpH[erpH.length-1] : null);
+    let e2 = 0, e2v = [], e2a = false;
+    if(erpNow !== null && erpH.length >= 20){
+      e2a = true;
+      const pct = Math.round(100 * erpH.filter(x=>x <= erpNow).length / erpH.length);
+      e2v.push('风险溢价 ' + erpNow.toFixed(2) + '% · 历史分位 ' + pct + '%');
+      if(pct >= 85) e2 = 1; else if(pct <= 15) e2 = -1;
+    } else { e2v.push('样本 ' + erpH.length + '/20'); }
+    add('位置','E2 风险溢价位置', e2, e2a, e2v.join(' · ') + (e2a && e2 === 0 ? '　未入极端区' : ''));
+
+    const px10 = (padl && padl.ps && padl.ps.length >= 11) ? padl.ps : ((s.spark && Array.isArray(s.spark.hs300)) ? s.spark.hs300.filter(ok) : []);
+    let e3 = 0, e3v = [], e3a = false;
+    if(px10.length >= 11){
+      const m = px10.length, ret10 = (px10[m-1] / px10[m-11] - 1) * 100;
+      e3a = true; e3v.push('近10日沪深300 ' + (ret10 >= 0 ? '+' : '') + ret10.toFixed(1) + '%');
+      if(ret10 <= -8) e3 = 1; else if(ret10 >= 15) e3 = -1;
+    }
+    add('位置','E3 涨幅位置', e3, e3a, e3v.length ? (e3v.join(' · ') + (e3 === 0 ? '　未入极端区' : '')) : '待补（价格窗口不足 11 日）');
+
+    const amt = (b && ok(b.amtAll)) ? b.amtAll : null;
+    const amtMa = (b && ok(b.amtMa20)) ? b.amtMa20 : null;
+    let e4 = 0, e4v = [], e4a = false;
+    if(amt !== null && amtMa !== null && amtMa > 0){
+      const r = amt / amtMa; e4a = true; e4v.push('成交额/20日均量 ' + r.toFixed(2));
+      if(r <= 0.60) e4 = 1; else if(r >= 2.00) e4 = -1;
+    }
+    add('位置','E4 量能位置', e4, e4a, e4v.length ? (e4v.join(' · ') + (e4 === 0 ? '　未入极端区' : '')) : '待补（成交额/均量未接入）');
+
+    /* ---- 背离组 ---- */
+    let d1 = 0;
+    if(padl){ if(padl.idxHigh && !padl.adlHigh) d1 = -1; else if(padl.idxLow && !padl.adlLow) d1 = 1; }
+    add('背离','D1 量价背离', d1, !!padl, padl ? (d1 === 0 ? ('指数与 ADL 未见背离（样本 ' + padl.len + ' 日）') : (d1 < 0 ? '指数创 20 日新高、ADL 未同步新高' : '指数创 20 日新低、ADL 未同步新低')) : '待补（历史宽度样本不足 6 日）');
+
+    const ef = s.etfFlow || {};
+    const hf = (ef.net && Array.isArray(ef.net['沪深300'])) ? ef.net['沪深300'] : null;
+    const f5 = hf ? hf.filter(ok).reduce((a, x) => a + x, 0) : null;
+    let d2 = 0;
+    if(f5 !== null && padl) d2 = ((padl.idxHigh && f5 < 0) ? -1 : ((padl.idxLow && f5 > 0) ? 1 : 0));
+    add('背离','D2 申赎背离', d2, f5 !== null, f5 !== null ? ('沪深300 ETF 5日净' + (f5 >= 0 ? '申购 +' : '赎回 ') + Math.abs(f5).toFixed(0) + ' 亿' + (ef.date ? '（截至 ' + ef.date + '）' : '') + (d2 === 0 ? '　未与指数背离' : '')) : '待补（净申赎数据未接入）');
+
+    /* ---- 确认组：当日量价，方向由位置决定 ---- */
+    let ret1 = null;
+    if(padl && padl.ps.length >= 2) ret1 = (padl.ps[padl.ps.length-1] / padl.ps[padl.ps.length-2] - 1) * 100;
+    if(ret1 === null && s.indices && Array.isArray(s.indices) && s.indices[1] && ok(s.indices[1].pct)) ret1 = s.indices[1].pct;
+    const lb = (b && ok(b.liangbi)) ? b.liangbi : null;
+    const posNet = e1 + e2 + e3 + e4;
+    let c1 = 0, c1v = [], c1a = (ret1 !== null && lb !== null);
+    if(c1a){
+      c1v.push('当日 ' + (ret1 >= 0 ? '+' : '') + ret1.toFixed(2) + '% · 量比 ' + lb.toFixed(2));
+      if(ret1 >= 2.5 && lb >= 1.5 && posNet >= 1) c1 = 1;
+    }
+    add('确认','C1 底部反转', c1, c1a, c1v.length ? (c1v.join(' · ') + (c1 === 0 ? '　未成立（需低位＋放量长阳）' : '')) : '待补（当日涨跌幅/量比未接入）');
+
+    const px5 = (padl && padl.ps && padl.ps.length >= 6) ? padl.ps : ((s.spark && Array.isArray(s.spark.hs300)) ? s.spark.hs300.filter(ok) : []);
+    let c2 = 0, c2v = [], c2a = false;
+    if(ret1 !== null && px5.length >= 6){
+      const m = px5.length, ret5 = (px5[m-1] / px5[m-6] - 1) * 100;
+      c2a = true; c2v.push('当日 ' + (ret1 >= 0 ? '+' : '') + ret1.toFixed(2) + '% · 近5日 ' + (ret5 >= 0 ? '+' : '') + ret5.toFixed(1) + '%');
+      if(ret1 >= 3 && ret5 >= 12) c2 = -1;
+    }
+    add('确认','C2 顶部加速', c2, c2a, c2v.length ? (c2v.join(' · ') + (c2 === 0 ? '　未成立（需前期暴涨＋当日续涨）' : '')) : '待补（价格窗口不足 6 日）');
+
+    /* ---- 计数与结论 ---- */
+    const topN = sig.filter(x => x.dir < 0).length;
+    const botN = sig.filter(x => x.dir > 0).length;
+    const validN = sig.filter(x => x.avail).length;
+    const posBot = sig.filter(x => x.cls === '位置' && x.dir > 0).length;
+    const posTop = sig.filter(x => x.cls === '位置' && x.dir < 0).length;
+    let cand = 'none', txt = '无法判断（可用证据不足）', badgeS = 'unk', fail = '';
+    if(validN >= 3){
+      if(posBot >= 1 && c1 === 1 && botN >= 2 && botN > topN){ cand = 'bottom'; txt = '底候选（位置偏低＋反转确认）'; badgeS = 'bull';
+        fail = '失效：指数再创 20 日新低且 ADL 同步新低，或估值分位回到 40% 以上'; }
+      else if(posTop >= 1 && c2 === -1 && topN >= 2 && topN > botN){ cand = 'top'; txt = '顶候选（位置偏高＋涨幅加速）'; badgeS = 'bear';
+        fail = '失效：指数再创 20 日新高且 ADL 同步新高，或估值分位回落至 70% 以下'; }
+      else { txt = (topN > 0 && botN > 0) ? '观察（多空证据并存）' : '观察（证据未达共振线）'; badgeS = 'neu'; }
+    }
+    return {sig:sig, topN:topN, botN:botN, validN:validN, posBot:posBot, posTop:posTop, posNet:posNet, cand:cand, txt:txt, badgeS:badgeS, fail:fail};
+  })();
+
+  /* 相位：靠中期层（结构层偏多项 5 日序列），不靠短期指标自己 */
+  let phaseOK = true, phaseNote = '';
+  if(state.viewDate && state.phaseHist && state.phaseHist.length>=3){
+    const hist = state.phaseHist.slice().reverse();
+    phaseOK = hist[hist.length-1] >= hist[0];
+    phaseNote = `近${hist.length}日结构偏多项数：${hist.join('→')}`;
+  }else if(!state.viewDate && state.logRows && state.logRows.length>=4){
+    const hist = state.logRows.slice(1,6).map(r=>r.bullN).filter(v=>typeof v==='number').reverse();
+    if(hist.length>=3){
+      phaseOK = hist[hist.length-1] >= hist[0];
+      phaseNote = `近${hist.length}日结构偏多项数：${hist.join('→')}`;
+    }
+  }
 
   return {env:{state:envState,txt:envTxt,groups:envGroups,loose,tight,known:known.length},
-          str:{state:strState,txt:strTxt,rows,bullN,bearN},
-          vol:{state:volState,txt:volTxt,votes,upV,dnV,
-               lb:{v:liangbi,v5:liangbi5,
-                   ma20vol: idx300 ? idx300.ma20vol : null,
-                   amt: idx300 ? idx300.amt : null,
-                   pct: pct300, tag: lbTag, cls: lbCls,
-                   allA: lbAll, allMa: (b && typeof b.amtMa20==='number') ? b.amtMa20 : null,
-                   allAmt: (b && typeof b.amtAll==='number') ? b.amtAll : null,
-                   allAgree: (liangbi===null||lbAll===null) ? null : ((liangbi>=1)===(lbAll>=1))}},
-          buyReady, sellReady,
-          envOk, strOk, volOk};
+          str:{state:strState,txt:strTxt,rows,bullN,bearN,validN,totalN},
+          vol:{state:volState,txt:volTxt,
+            breadthDir,spreadDir,trinDir,liangbiDir,pcrDir,breadthGroup,pcrRead,
+            upV,dnV,spreadPP,liangbi,liangbi5,ma20vol:idx300?idx300.ma20vol:null,
+            pct300:idx300?idx300.pct:null,liangbiRead,
+            pcrItems,pcrMain,
+            allA:(b&&typeof b.liangbi==='number')?b.liangbi:null},
+          phaseOK, phaseNote, peWindow: state.peWindow, tbm:tbm};
 }
 
 /* ============ 5. 渲染 ============ */
@@ -858,149 +941,121 @@ function renderTape(){
       <div class="a">${typeof i.amt==='number'?i.amt.toFixed(0)+'亿':'额—'} · 量比 ${i.liangbi!==null&&i.liangbi!==undefined?i.liangbi.toFixed(2):'—'}${i.liangbi5!==null&&i.liangbi5!==undefined?'/'+i.liangbi5.toFixed(2):''}</div>
     </div>`).join('');
 }
-
-function badge(state, txt){
-  const mp={bull:'bull',bear:'bear',neu:'neu',unk:'unk'};
-  return `<span class="badge ${mp[state]}">${txt}</span>`;
-}
-
+function badge(state, txt){ const mp={bull:'bull',bear:'bear',neu:'neu',unk:'unk'}; return `<span class="badge ${mp[state]}">${txt}</span>`; }
 function renderEnv(R){
   const [g1,g2,g3] = R.env.groups;
   const pline=(t,v,d)=>`<div class="pline"><span>${t}</span><span class="pv">${v}${d!==0?' '+dirTag(d):''}</span></div>`;
   const gtag=x=>x.dir===null?'<span class="tag x">待补</span>':(x.dir>0?'<span class="tag b">松</span>':(x.dir<0?'<span class="tag s">紧</span>':'<span class="tag n">平</span>'));
-  const polIn = pline('政策利率（7天 OMO）', policyAt(state.snap.tradeDate).toFixed(2)+'%', 0);
+  const polIn = pline('政策利率（7天 OMO 基准）', policyAt(state.snap.tradeDate).toFixed(2)+'%', 0);
   const yv = state.snap.yields || {};
   const g1d = g1.parts.map(p=>p.d);
-
   $('#envRows').innerHTML =
     `<div class="row"><div class="lb">A 组 · 估值 × 利率 ${gtag(g1)}</div><div class="val"></div>
-      ${pline('股债收益差 ERP（1/PE − 10Y）', state.snap.erp===null||state.snap.erp===undefined?'待录':num(state.snap.erp,2)+'%', g1d[0])}
-      ${pline('沪深300 PE 分位', state.snap.pePct===null||state.snap.pePct===undefined?('样本 '+(state.snap.peSamples||0)+'/60 天'):num(state.snap.pePct,0)+'%', g1d[1])}
-      ${pline('10Y国债方向（国债指数20日）', pctTxt(state.snap.bond?state.snap.bond.chg20:0), g1d[2])}
+      ${pline('沪深300 PE 历史分位', state.snap.pePct===null||state.snap.pePct===undefined?('样本 '+(state.snap.peSamples||0)+'/60 天'):num(state.snap.pePct,0)+'%', g1d[0])}
+      ${pline('10Y 国债收益率方向（国债指数 20 日）', pctTxt(state.snap.bond?state.snap.bond.chg20:0), g1d[1])}
       ${spark(state.snap.spark.bond,'#4c8dff',{fmt:v=>v.toFixed(2),to:state.snap.tradeDate||''})}
-      <div class="note">ERP＝沪深300盈利收益率（1/PE）减 10Y 国债收益率，越大说明股票相对债券越便宜：≥5% 偏多、≤3.5% 偏空（经验阈值）。当前 PE ${state.snap.hs300pe||'—'} 倍、10Y 国债 ${yv.cn10y==null?'—':yv.cn10y+'%'}。PE 分位随仓库里每天积累的样本自动生成，满 60 个交易日才显示。</div></div>` +
-
-    `<div class="row"><div class="lb">B 组 · 银行间资金 ${gtag(g2)}</div><div class="val"></div>
-      ${pline('7天资金价格（GC007 代理）', state.snap.gc007?num(state.snap.gc007.value,2)+'%':'—', g2.dir===null?0:g2.dir)}
+      <div class="note">第一组只有两个数：沪深300 市盈率历史分位（分位不是绝对值，只能跟自己的历史比）与 10Y 国债收益率方向（看方向不看高低）。分位低＋利率下行＝流动性相对宽裕，分位高＋利率抬升＝相对收紧。分位阈值 40/70、利率 ±0.15pp 为本页自定。</div></div>` +
+    `<div class="row"><div class="lb">B 组 · 银行体系资金价格 ${gtag(g2)}</div><div class="val"></div>
+      ${pline('DR007（存款类机构 7 天质押回购）', state.snap.dr007?num(state.snap.dr007.value,2)+'%':'待补', g2.dir===null?0:g2.dir)}
       ${polIn}
-      ${spark(state.snap.spark.gc,'#35d0c4',{fmt:v=>v.toFixed(2),to:state.snap.tradeDate||'',ref:policyAt(state.snap.tradeDate)})}
-      <div class="note">绿色为 GC007 近 20 个交易日走势，橙色虚线是政策利率（7 天 OMO，当日基准 ${policyAt(state.snap.tradeDate).toFixed(2)}%）。拿它跟政策利率比：长期趴在上方＝银行体系缺钱、资金面偏紧，贴着或掉到下方＝相对宽松。原口径为 DR007（中国货币网每日公布），政策利率 2024-09 前 1.80%、2024-09 至 2025-05 为 1.50%、2025-05-08 起 1.40%，回看历史时按当日基准换算，避免拿错基准把结论看反。</div></div>` +
-
-    `<div class="row"><div class="lb">C 组 · 汇率与利差 ${gtag(g3)}</div><div class="val"></div>
-      ${pline('中美国债利差（自动）', g3.parts[0].v, g3.parts[0].d)}
-      ${pline('USDCNH 20日', (state.snap.usdcnh&&typeof state.snap.usdcnh.chg20==='number')?pctTxt(state.snap.usdcnh.chg20):'—', g3.parts[1].d)}
+      ${pline('一年期同业存单利率（辅助）', state.snap.shibor1y&&typeof state.snap.shibor1y.value==='number'?num(state.snap.shibor1y.value,2)+'%':'待补', 0)}
+      ${pline('央行公开市场操作（辅助）', state.snap.omo&&typeof state.snap.omo.net==='number'?((state.snap.omo.net>0?'净投放 ':'净回笼 ')+Math.abs(state.snap.omo.net)+' 亿元'):'待补', 0)}
+      ${spark((state.snap.dr007&&state.snap.dr007.hist)||state.snap.spark.gc,'#35d0c4',{fmt:v=>v.toFixed(2),to:state.snap.tradeDate||'',ref:policyAt(state.snap.tradeDate)})}
+      <div class="note">第二组：核心看 DR007（中国货币网每个交易日公布），与政策利率比较——贴着或掉到下方＝相对宽松，长期趴在政策利率上方＝银行体系缺钱、资金面偏紧。基准拿错结论会完全反过来，橙色虚线是当日政策利率基准（本页按调整表自动切换）。辅助数：一年期同业存单利率（看银行负债成本）、央行公开市场操作（逆回购/MLF/买断式逆回购净投放或净回笼），两者只展示、不参与判定。</div></div>` +
+    `<div class="row"><div class="lb">C 组 · 汇率与美元息差 ${gtag(g3)}</div><div class="val"></div>
+      ${pline('中美国债利差（中国10Y − 美国10Y）', g3.parts[0].v, g3.parts[0].d)}
+      ${pline('USDCNH 20 日', (state.snap.usdcnh&&typeof state.snap.usdcnh.chg20==='number')?pctTxt(state.snap.usdcnh.chg20):'待补', g3.parts[1].d)}
+      ${pline('CNH HIBOR（离岸拆借·辅助）', state.snap.cnhHibor&&typeof state.snap.cnhHibor.value==='number'?num(state.snap.cnhHibor.value,2)+'%':'待补', 0)}
       ${spark(state.snap.spark.cnh,'#a78bfa',{fmt:v=>v.toFixed(4),to:state.snap.tradeDate||''})}
-      <div class="note">中国 10Y ${yv.cn10y==null?'—':yv.cn10y+'%'}　美国 10Y ${yv.us10y==null?'—':yv.us10y+'%'}（东财数据中心，${yv.date||'—'}）。倒挂越深，套利资金越有动力外流，央行降息越束手束脚。人民币当前 ${state.snap.usdcnh?num(state.snap.usdcnh.value,4):'—'}。</div></div>`;
-
+      <div class="note">中国 10Y ${yv.cn10y==null?'—':yv.cn10y+'%'}　美国 10Y ${yv.us10y==null?'—':yv.us10y+'%'}（${yv.date||'—'}）。倒挂越深，套利资金越有动力外流。USDCNH 数字变大＝人民币贬值。CNH HIBOR 飙高＝央行收紧离岸流动性、给做空加成本；一直松＝没在稳汇率上使劲。判定只用利差与汇率，CNH HIBOR 作辅助。<b>原文警告：2025 年 4 月后利差与汇率老关系不灵，人民币走强主要靠出口顺差与企业结汇，别见倒挂就做空人民币。</b></div></div>`;
   $('#envBadge').outerHTML = badge(R.env.state, `环境·${R.env.txt}（${R.env.known}/3组）`).replace('class="badge','id="envBadge" class="badge');
 }
-
 function renderStr(R){
-  $('#strRows').innerHTML = R.str.rows.map(r=>`
-    <div class="row">
-      <div class="lb">${r.k}</div>
-      <div class="val">${r.v} ${r.na?'<span class="tag x">待录</span>':(r.d!==0?dirTag(r.d):'<span class="tag x">平</span>')}</div>
-      <div class="note">${r.note}</div>
-    </div>`).join('');
-  const b = state.snap.breadth;
-  $('#strRows').insertAdjacentHTML('beforeend',
-    `<div class="row"><div class="lb">涨跌分布</div><div class="val" style="font-size:12.5px"><span class="up">${b.up}</span> / <span class="down">${b.down}</span></div>
-     <div class="note">全A ${b.total} 只，平盘 ${b.flat} 只；上涨成交额 ${b.upAmt.toFixed(0)}亿，下跌成交额 ${b.downAmt.toFixed(0)}亿。</div></div>`);
-  $('#strBadge').outerHTML = badge(R.str.state, `结构·${R.str.txt}`).replace('class="badge','id="strBadge" class="badge');
+const ZH = {eqPe:'估值位置', mktCapGdp:'市值/GDP', mktErp:'股债利差', stableFund:'稳定资金', if:'IF基差', etfShare:'宽基ETF', hsi:'恒生指数'};
+const dateRow = `<div class="row"><div class="lb">数据日期</div>
+  <div class="val" style="grid-column:1/-1;font-size:11px;font-weight:400;color:var(--dim);text-align:left;margin-top:2px">${
+    ['eqPe','mktCapGdp','mktErp','stableFund','if','etfShare','hsi'].map(k=>{
+      const o = state.snap[k];
+      if(o===null || o===undefined) return `${ZH[k]}:—`;
+      const d = typeof o==='number' ? null : (o.date || o.time);
+      return `${ZH[k]}:${d?String(d).slice(0,10):'—'}`;
+    }).join(' · ')
+  }</div>
+  <div class="note">六项数据日期可能不同天，截面不齐时只写观察、不写结论；状态与节奏是两件事。</div></div>`;
+  $('#strRows').innerHTML = dateRow + R.str.rows.map((r, i)=>{
+    const sub = (r.sub||[]).map(x=>`<div class="pline"><span>${x.t}</span><span class="pv">${x.v}</span></div>`).join('');
+    const term = r.term ? `<div class="pline"><span>期限</span><span class="pv">${r.term}</span></div>` : '';
+    const fail = r.fail ? `<div class="pline"><span>失效条件</span><span class="pv">${r.fail}</span></div>` : '';
+    const rowStyle = r.wide ? ' style="grid-template-columns:auto minmax(0,1fr) auto"' : '';
+    const valStyle = r.wide ? ' style="text-align:right;font-size:12.5px;line-height:1.6"' : '';
+    const conStyle = r.wide ? ' style="text-align:right"' : '';
+    const conCell = r.na?'<span class="tag x">待录</span>':(r.d!==0?dirTag(r.d):'<span class="tag x">平</span>');
+    return r.wide
+      ? `<div class="row"${rowStyle}><div class="lb">${i+1} ${r.k}</div>
+      <div class="val"${valStyle}>${r.v}</div>
+      <div class="val"${conStyle}>${conCell}</div>
+      ${sub}${r.chart||''}
+      <div class="note">依据：${r.note}</div>
+      ${term}${fail}</div>`
+      : `<div class="row"><div class="lb">${i+1} ${r.k}</div>
+      <div class="val">${r.v} ${conCell}</div>
+      ${sub}${r.chart||''}
+      <div class="note">依据：${r.note}</div>
+      ${term}${fail}</div>`;
+  }).join('');
+  $('#strBadge').outerHTML = badge(R.str.state, `结构·${R.str.txt}（覆盖 ${R.str.validN}/${R.str.totalN}）`).replace('class="badge','id="strBadge" class="badge');
 }
-
 function renderVol(R){
-  const pc = state.snap.pcr;
-  const pcPrev = state.prevSnap && state.prevSnap.pcr ? state.prevSnap.pcr.vol
-               : (state.snap.pcrPrev ? state.snap.pcrPrev.vol : null);
-  const pcPrevOi = state.prevSnap && state.prevSnap.pcr && typeof state.prevSnap.pcr.oi==='number'
-                 ? state.prevSnap.pcr.oi
-                 : (state.snap.pcrPrev && typeof state.snap.pcrPrev.oi==='number' ? state.snap.pcrPrev.oi : null);
-  const pcLive = (state.manual.pcr!==null) ? state.manual.pcr : ((pc && typeof pc.vol==='number') ? pc.vol : null);
-  const pcRate = (pcLive!==null && typeof pcPrev==='number' && pcPrev>0)
-    ? (pcLive-pcPrev)/pcPrev*100 : null;
-  const pcOi = (pc && typeof pc.oi==='number') ? pc.oi : null;
-  const pcOiRate = (pcOi!==null && typeof pcPrevOi==='number' && pcPrevOi>0)
-    ? (pcOi-pcPrevOi)/pcPrevOi*100 : null;
-  const chg = v => v===null ? '' : ` <span style="color:var(--dim2);font-size:11px">较昨 ${(v>0?'+':'')+v.toFixed(1)}%</span>`;
-  const pcrIn = `<div class="row"><div class="lb">期权 PCR <em>量 / 仓</em></div>
-    <div class="val" style="font-size:13px">${pcLive===null?'<span class="tag x">待补</span>':num(pcLive,3)+chg(pcRate)}　<span style="color:var(--dim)">/</span>　${pcOi===null?'—':num(pcOi,3)+chg(pcOiRate)}</div>
-    <div class="note">中金所股指期权（HO/IO/MO）认沽÷认购：量口径＝成交量比${pc?'，当日 '+pc.vol:''}；仓口径＝持仓量比${pc&&pc.oi?'，当日 '+pc.oi:''}。量口径受当日对冲盘进出影响、噪声大；仓口径反映真实仓位，第三集讲的正是这两个口径，本页判定以仓口径为准。</div></div>`;
-  const LB = R.vol.lb || {};
+  const b = state.snap.breadth;
+  const dirCell = d => d!==0 ? dirTag(d) : '<span class="tag x">平</span>';
   const lbTxt = (v,c=2)=> (v===null||v===undefined) ? '—' : num(v,c);
-  const lbRow = `<div class="row"><div class="lb">量比明细 <em>20日 / 5日</em></div>
-    <div class="val" style="font-size:13px">${lbTxt(LB.v)} <span style="color:var(--dim)">/</span> ${lbTxt(LB.v5)}　<span class="tag ${LB.v===null?'x':(LB.cls||'x')}">${LB.v===null?'无数据':(LB.tag||'量价中性')}</span></div>
-    ${spark((state.snap.spark||{}).lb,'#5b9df9',{ref:1,fmt:v=>v.toFixed(2),to:state.snap.tradeDate||''})}
-    <div class="note">量比＝当日成交量 ÷ 前 20 个交易日均量：≥1 放量、≤0.85 缩量；后面那列是 5 日口径，短钱进出更快显形，两个口径打架说明资金在换手而不是趋势推进。今日沪深300 ${LB.pct===null||LB.pct===undefined?'—':pctTxt(LB.pct)}，20 日均量 ${lbTxt(LB.ma20vol)} 亿股。全 A 量比 ${lbTxt(LB.allA)}（全市场成交额 ${LB.allAmt===null||LB.allAmt===undefined?'—':num(LB.allAmt,0)+' 亿'} / 前 20 日均额 ${lbTxt(LB.allMa,0)} 亿）${LB.allAgree===null?'':'，与沪深300 '+(LB.allAgree?'同向':'背离')}。曲线蓝线为沪深300 近 20 日量比，橙色虚线是 1.0 的基准——越过基准且股价同向，才算「涨得实」。</div></div>`;
-  const midVal = v => { const m = v.mid || {t:'中性', s:''};
-    return `<span class="tag x" title="${m.s}">${m.t}</span>`; };
-  const midNote = v => { const m = v.mid || {t:'中性', s:''};
-    return m.s ? `<div class="note" style="color:var(--dim2)">${m.s}</div>` : ''; };
-  $('#volRows').innerHTML = R.vol.votes.map(v=>`
-    <div class="row"><div class="lb">${v.k}</div>
-      <div class="val">${v.na?'<span class="tag x">失效</span>':(v.v===1?'<span class="tag b">多</span>':(v.v===-1?'<span class="tag s">空</span>':midVal(v)))}</div>
-      ${v.na?'<div class="note">今日全涨或全跌，该指标没有区分度，按失效处理不计票。</div>':(v.v===0?midNote(v):(v.desc?'<div class="note">'+v.desc+'</div>':''))}
-    </div>` + (v.k.indexOf('②')===0 ? lbRow : '')).join('') + pcrIn +
-    `<div class="row"><div class="lb">投票结果</div><div class="val" style="font-size:13px">多 ${R.vol.upV} · 空 ${R.vol.dnV}</div>
-      <div class="note">规则：≥2 票看多且 0 票反对 → 波动层看多；≥2 票看空 → 看空；其余中性。</div></div>` +
-    `<div class="row"><div class="lb">还差什么</div><div class="val"></div>
-      <div class="pline"><span style="color:#e6eef8;font-weight:600;font-size:12.5px">${
-      R.vol.state==='bull' ? '已满足，等第 2 天确认' :
-      (R.vol.dnV>=2 ? '需要 '+(2-R.vol.upV>0?2-R.vol.upV:0)+' 票翻多，且先消掉反对票' : '还需 '+(2-R.vol.upV)+' 票翻多'+(R.vol.dnV?'、'+R.vol.dnV+' 张反对票转正':''))
-    }</span></div>
-      <div class="note">${R.vol.upV<2?'当下只有 '+R.vol.upV+' 票站在多头一边，不够 2 票就不算时机。':'票数够了，但要连续两个交易日成立才执行。'}</div></div>`;
+  const pcrLine = R.vol.pcrItems.length ? R.vol.pcrItems.map(x=>`<div class="pline"><span>${x.name}（${x.code}）认沽÷认购</span><span class="pv">量 ${num(x.vol,3)}${typeof x.volChg==='number'?'（'+((x.volChg>0?'+':'')+x.volChg.toFixed(1)+'%')+'）':''}　仓 ${num(x.oi,3)}${typeof x.oiChg==='number'?'（'+((x.oiChg>0?'+':'')+x.oiChg.toFixed(1)+'%')+'）':''}</span></div>`).join('') : `<div class="pline"><span>分品种 PCR</span><span class="pv">待补</span></div>`;
+
+  $('#volRows').innerHTML =
+    `<div class="row"><div class="lb">1 广度（上涨家数 ÷ 全部交易家数）</div>
+      <div class="val">${(b.upRatio*100).toFixed(1)}% ${dirCell(R.vol.breadthDir)}</div>
+      <div class="note">只管有多少只在涨、不管涨多少。八成以上普涨、两成以下普跌、中间分化。不看权重，指数涨而广度低是常态；一字板算涨、涨 1 分钱也算涨。停牌剔除。阈值 80/20 为本页自定。</div></div>` +
+    `<div class="row"><div class="lb">2 额价差（涨额占比 − 广度，单位百分点）</div>
+      <div class="val">${num(R.vol.spreadPP,1)} pp ${dirCell(R.vol.spreadDir)}</div>
+      <div class="note">涨的那部分成交额占比减去广度，专门抓“假红”。正数越大钱越往上涨侧偏、指数越可能被少数权重股撑起；负数一般小票普涨、权重不动；接近零两侧分布差不多。它是差值不是比率、不能横向比，极端值易被一两只大票带偏。阈值 ±10pp 为本页自定。</div></div>` +
+    `<div class="row"><div class="lb">3 阿姆士（家数比 ÷ 金额比）</div>
+      <div class="val">${num(b.trin,2)} ${dirCell(R.vol.trinDir)}</div>
+      <div class="note">算法＝(涨家数/跌家数) ÷ (涨额/跌额)。等于 1 两个比值一致、结构正常；小于 1 上涨侧用更少家数撑起更多钱、在往上涨侧走；大于 1 反过来下跌侧吸走更多成交额；离越远结构越极端。全涨或全跌时分母为零、指标直接失效，应标“不适用”。阈值 0.85/1.15 为本页自定。</div>
+      <div class="pline"><span>广度组综合结论（三项组合）</span><span class="pv">${R.vol.breadthGroup.tag} ${R.vol.breadthGroup.dir!==0?dirTag(R.vol.breadthGroup.dir):'<span class="tag n">中性</span>'}</span></div>
+      <div class="note">${R.vol.breadthGroup.read}</div></div>` +
+    `<div class="row"><div class="lb">4 量比（沪深300 / 20日均量；配广度看）</div>
+      <div class="val">${lbTxt(R.vol.liangbi)} <span style="color:var(--dim)">/</span> ${lbTxt(R.vol.liangbi5)} ${dirCell(R.vol.liangbiDir)}</div>
+      ${spark((state.snap.spark||{}).lb,'#5b9df9',{ref:1,fmt:v=>v.toFixed(2),to:state.snap.tradeDate||''})}
+      <div class="note">量比＝今日成交额 ÷ 过去 n 天平均成交额，n 要固定，判定固定取 20 日、5 日仅并列参考；&gt;1 放量、&lt;1 缩量。<b>放量不含方向，要和广度同看</b>：放量+广度窄＝权重换手、放量+广度高＝全市场真参与；缩量+广度窄＝没人玩、缩量+广度高＝动能衰减。今日读数：${R.vol.liangbiRead}。全 A 量比 ${lbTxt(R.vol.allA)}。阈值 1.0/0.85 为本页自定，原文说放量没有统一阈值、别拿一个数到处套；另注意成交额有长期上升趋势，跨年不能直接比。</div></div>` +
+    `<div class="row"><div class="lb">5 期权 PCR（分品种，量与仓两个口径）</div>
+      <div class="val" style="font-size:12.5px">主口径 沪深300(IO)：${R.vol.pcrMain?num((state.pcrMode!=='vol'?R.vol.pcrMain.oi:R.vol.pcrMain.vol),3):'待补'} ${dirCell(R.vol.pcrDir)}</div>
+      ${pcrLine}
+      <div class="note">认沽÷认购（量口径＝成交量比、仓口径＝持仓量比，量与仓不能混用）；高＝防守需求强，低＝进攻强；看趋势比看单日值靠谱，持仓量稳但滞后。<b>不同品种投资者结构不一样（上证50/HO、沪深300/IO、中证1000/MO），各标的分别算、不合并</b>；到期日与行权价分布也会影响读数。本页判定取沪深300(IO) 仓口径 3 日趋势（±1.5%/3% 为本页自定），单日变化仅展示；3 日趋势与单日变化由本页按历史前两个交易日现算，数据侧只存原始量/仓。</div></div>` +
+    `<div class="row"><div class="lb">各票方向（①广度组 ②量比×广度 ③PCR）</div>
+      <div class="val" style="font-size:13px">多 ${R.vol.upV} · 空 ${R.vol.dnV}</div>
+      <div class="pline"><span>①广度组 · ${R.vol.breadthGroup.tag}</span><span class="pv">${R.vol.breadthGroup.dir!==0?dirTag(R.vol.breadthGroup.dir):'<span class="tag n">中性</span>'}</span></div>
+      <div class="note">${R.vol.breadthGroup.read}</div>
+      <div class="pline"><span>②量比×广度</span><span class="pv">${R.vol.liangbiDir!==0?dirTag(R.vol.liangbiDir):'<span class="tag n">中性</span>'}</span></div>
+      <div class="note">${R.vol.liangbiRead}</div>
+      <div class="pline"><span>③PCR（沪深300 仓口径 3 日趋势）</span><span class="pv">${R.vol.pcrDir!==0?dirTag(R.vol.pcrDir):'<span class="tag n">中性</span>'}</span></div>
+      <div class="note">${R.vol.pcrRead}</div>
+      <div class="note">额价差、阿姆士都是广度和涨额占比推出来的同组证据，计数时同组只算一票（独立性检验）；本页广度组的方向取三参数组合结论、不单看广度。三票＝①广度组 ②量比×广度 ③PCR。本页只逐票输出方向，不生成买卖结论（原文未给确认阈值）。窗口：短期指标有效期几天到两周，超过窗口会均值回归，需与中期层相位匹配。</div></div>`;
   $('#volBadge').outerHTML = badge(R.vol.state, `波动·${R.vol.txt}`).replace('class="badge','id="volBadge" class="badge');
 }
-
 function renderHero(R){
-  const day = state.snap.tradeDate;
-  const yKeys = Object.keys(state.log).filter(d=>d<day).sort();
-  let prevDay = yKeys.length ? state.log[yKeys[yKeys.length-1]] : null;
-
-  /* 回看历史时用真实的上一交易日文件判断“连续 2 天”，不用本机日志 */
-  if(state.viewDate && state.prevSnap){
-    prevDay = signalOf(state.prevSnap);
-  }else if(!state.viewDate){
-    // 只有看最新数据时才写日志，避免回看历史污染“连续 2 天”判断
-    state.log[day] = {env:R.env.txt, str:R.str.txt, vol:R.vol.txt, buy:R.buyReady, sell:R.sellReady};
-    save();
-  }
-
-  const buy2 = R.buyReady && prevDay && prevDay.buy;
-  const sell2 = R.sellReady && prevDay && prevDay.sell;
-
-  let main, sub, color;
-  if(buy2){ main='做多'; sub='买入条件连续两天成立，按规则次日开盘执行。'; color='var(--red)'; }
-  else if(sell2){ main='做空 / 空仓'; sub='卖出条件连续两天成立，按规则次日开盘离场。'; color='var(--green)'; }
-  else if(R.sellReady){ main='防守'; sub='卖出条件已触发（单日即触发），不新开多。'; color='var(--green)'; }
-  else if(R.buyReady){ main='买入待确认 1/2'; sub='今日买入条件已满足，明天收盘仍满足才确认。'; color='var(--amber)'; }
-  else { main='空仓等待'; sub='三层没有同时给出同向信号，按规则不参与。'; color='#c7d5e8'; }
-
-  $('#verdict').textContent = main;
-  $('#verdict').style.color = color;
-  $('#verdictSub').textContent = sub + '（' + day + (state.snap.ts? '，快照 '+state.snap.ts.slice(11,16):'') + '）';
-
-  const conds = [
-    {ok:R.envOk, t:'环境层不紧', d:`当前：${R.env.txt}（${R.env.known}/3 组有数据）`},
-    {ok:R.strOk, t:'结构层不偏空', d:`当前：${R.str.txt}，偏空项 ${R.str.bearN} / 6`},
-    {ok:R.volOk, t:'波动层 ≥2 票看多且无反对', d:`当前：${R.vol.txt}，多 ${R.vol.upV} 票 / 空 ${R.vol.dnV} 票`},
-    {ok:!!(prevDay&&prevDay.buy&&R.buyReady), t:'连续两个交易日成立', d: prevDay? `昨日记录：${prevDay.buy?'已满足':'未满足'}` : '首日记录，明日再确认'}
-  ];
-  $('#condList').innerHTML = conds.map(c=>`
-    <div class="cond ${c.ok?'ok':'wait'}"><i>${c.ok?'✓':'·'}</i>
-      <span><b style="color:#dbe6f5">${c.t}</b>　${c.d}</span></div>`).join('');
-
-  // 三层灯
+  const dw = d => (d>0?'偏多':(d<0?'偏空':'中性'));
   const lights=[
-    {n:'环境层',s:R.env.state,t:R.env.txt,d:`${R.env.known}/3 组`},
-    {n:'结构层',s:R.str.state,t:R.str.txt,d:`空 ${R.str.bearN} · 多 ${R.str.bullN}`},
-    {n:'波动层',s:R.vol.state,t:R.vol.txt,d:`多 ${R.vol.upV} · 空 ${R.vol.dnV}`}
+    {n:'环境层',s:R.env.state,t:R.env.txt,d:`${R.env.known}/3 组 · 资金松紧`,
+     sm:`三组资金条件合计 ${R.env.loose} 松 / ${R.env.tight} 紧 / ${R.env.known-R.env.loose-R.env.tight} 平（可用 ${R.env.known}/3）：慢变量·季度到半年，只描述松紧、不作买卖开关。`},
+    {n:'结构层',s:R.str.state,t:R.str.txt,d:`覆盖 ${R.str.validN}/${R.str.totalN} · 多 ${R.str.bullN} 空 ${R.str.bearN}`,
+     sm:`六项体检定位置区间，覆盖率 ${R.str.validN}/${R.str.totalN}：中变量·两到三个月，只描述位置、不预测点位。`},
+    {n:'波动层',s:R.vol.state,t:R.vol.txt,d:`多 ${R.vol.upV} · 空 ${R.vol.dnV}`,
+     sm:`三票 ①广度组·${R.vol.breadthGroup.tag} ②量比×广度·${dw(R.vol.liangbiDir)} ③PCR·${dw(R.vol.pcrDir)}：快变量·几天到两周，须与中期层相位匹配、不生成买卖结论。`}
   ];
   $('#lights').innerHTML = lights.map(l=>`
-    <div class="light ${l.s}"><div class="dot"></div><div class="nm">${l.n}</div>
-      <div class="st">${l.t}</div><div class="ds">${l.d}</div></div>`).join('');
+    <div class="light ${l.s}"><div class="hd"><div class="dot"></div><div class="nm">${l.n}</div></div><div class="st">${l.t}</div><div class="ds">${l.d}<br>${l.sm}</div></div>`).join('');
+    Array.prototype.forEach.call($('#lights').querySelectorAll('.st'),function(el){var s=32;el.style.fontSize=s+'px';while(s>15&&el.scrollWidth>el.clientWidth+1){s--;el.style.fontSize=s+'px';}});
 
-  // KPI
   const b = state.snap.breadth;
   $('#kAmt').textContent = (b.amtAll/10000).toFixed(2)+' 万亿';
   const i300 = state.snap.indices[1] || {};
@@ -1012,265 +1067,218 @@ function renderHero(R){
   $('#bRatio').textContent = (b.upRatio*100).toFixed(1)+'%';
   $('#bAmtRatio').textContent = (b.upAmtRatio*100).toFixed(1)+'%';
   $('#bTrin').textContent = b.trin.toFixed(2);
+  $('#bSpread').textContent = ((b.upAmtRatio-b.upRatio)*100).toFixed(1)+'pp';
   $('#ts').textContent = state.snap.ts;
-
-  renderLog(day, {env:R.env.txt, str:R.str.txt, vol:R.vol.txt, buy:R.buyReady, sell:R.sellReady});
+  renderLog();
 }
-
-function renderLog(today, cur){
-  const keys = Object.keys(state.log).filter(k=>k!==today).sort().reverse().slice(0,6);
-  const rows = [[today, state.log[today] || cur, state.viewDate ? '回看' : '今日']]
-    .concat(keys.map(k=>[k, state.log[k], '']));
-  $('#logTable tbody').innerHTML = rows.map(([d,v,tag])=>{
-    if(!v) return '';
-    const st = v.sell ? '防守' : (v.buy ? '待确认' : '空仓');
-    const c = v.sell?'var(--green)':(v.buy?'var(--amber)':'var(--dim)');
-    return `<tr><td>${d} ${tag?`<span style="color:var(--dim2);font-size:10px">${tag}</span>`:''}</td>
-      <td style="color:${c}">${st}</td><td>${v.env}</td><td>${v.str}</td><td>${v.vol}</td></tr>`;
+const LOG_N = 10;   /* 日志显示的交易日条数，想更长改这个数即可 */
+/* 信号日志：按 data 目录里的历史交易日逐日现算；文件只存原始快照，状态全部由本页算 */
+async function buildLogRows(){
+  const dates = (state.dates||[]).slice(0, LOG_N);
+  if(!dates.length){ state.logRows = []; state.logBuilt = true; return; }
+  const cache = new Map();
+  const getM = async function(d){ if(cache.has(d)) return cache.get(d); let m=null; try{ m = await loadHistoryAndFetch(d); }catch(e){} cache.set(d,m); return m; };
+  const bak = {snap:state.snap, view:state.viewDate, pcr:state.pcrHist, ph:state.phaseHist};
+  const out = [];
+  for(let i=0;i<dates.length;i++){
+    const d = dates[i];
+    const m = await getM(d);
+    if(!m || !Array.isArray(m.indices) || !m.indices.length) continue;
+    state.pcrHist = [];
+    for(let k=1;k<=2;k++){
+      const p = dates[i+k]; if(!p) break;
+      const pm = await getM(p);
+      if(pm && pm.pcr) state.pcrHist.push(pm.pcr); else break;
+    }
+    state.snap = Object.assign({}, m, {tradeDate: m.tradeDate || d});
+    state.viewDate = null;
+    let R = null; try{ R = compute(); }catch(e){ R = null; }
+    if(R) out.push({date:d, envTxt:R.env.txt, strTxt:R.str.txt, volTxt:R.vol.txt, bullN:R.str.bullN, bearN:R.str.bearN});
+  }
+  state.snap = bak.snap; state.viewDate = bak.view; state.pcrHist = bak.pcr; state.phaseHist = bak.ph;
+  state.logRows = out; state.logBuilt = true;
+  render();
+}
+function renderLog(){
+  const rows = state.logRows || [];
+  const cur = state.viewDate || state.snap.tradeDate;
+  if(!rows.length){ $('#logTable tbody').innerHTML = '<tr><td colspan="4" style="color:var(--dim2)">' + (state.logBuilt ? '暂无可用历史交易日' : '历史日志逐日现算中…（最近 '+LOG_N+' 个交易日）') + '</td></tr>'; return; }
+  $('#logTable tbody').innerHTML = rows.map(function(v){
+    const k = v.date;
+    const tag = (k===cur) ? (state.viewDate ? '回看' : '最新') : '';
+    const c = (v.strTxt&&v.strTxt.indexOf('偏多')>=0)?'var(--red)':((v.strTxt&&v.strTxt.indexOf('偏空')>=0)?'var(--green)':'var(--amber)');
+    return `<tr><td>${k} ${tag?`<span style="color:var(--dim2);font-size:10px">${tag}</span>`:''}</td>
+      <td>${v.envTxt||'—'}</td><td style="color:${c}">${v.strTxt||'—'}</td><td>${v.volTxt||'—'}</td></tr>`;
   }).join('');
 }
-
-function render(){
-  const R = compute();
-  renderTape(); renderEnv(R); renderStr(R); renderVol(R); renderHero(R);
-  bindInputs();
+function renderTbm(R){
+  const T = (R && R.tbm) ? R.tbm : {sig:[], topN:0, botN:0, validN:0, txt:'无法判断', badgeS:'unk', fail:''};
+  const tg = d => (d > 0 ? '<span class="tag b">偏底</span>' : (d < 0 ? '<span class="tag s">偏顶</span>' : '<span class="tag x">中性</span>'));
+  const rows = (T.sig || []).map(x =>
+    '<div class="row"><div class="lb">' + x.cls + ' · ' + x.name + ' ' + tg(x.dir) + '</div>' +
+    '<div class="val"></div><div class="note">' + x.detail + '</div></div>').join('');
+  $('#tbmRows').innerHTML = rows +
+    '<div class="row"><div class="lb">结论</div><div class="val">' + T.txt + '</div>' +
+    '<div class="note">偏顶证据 ' + T.topN + ' 项 · 偏底证据 ' + T.botN + ' 项 · 可用 ' + T.validN + ' 项' +
+    (T.fail ? ('<br>' + T.fail) : '') + '</div></div>';
+  const bd = document.getElementById('tbmBadge');
+  if(bd){ bd.className = 'badge ' + (T.badgeS || 'unk'); bd.textContent = T.txt; }
 }
-
+function render(){ const R = compute(); renderTape(); renderEnv(R); renderStr(R); renderVol(R); renderHero(R); renderTbm(R); bindInputs(); }
 function bindInputs(){
-  /* 页面已无手填框；保留 URL 参数作为应急覆盖：?policy=1.45 / ?pcr=0.95 / ?pcrp=0.90 */
   const q = new URLSearchParams(location.search);
   const pn = k => { const v = parseFloat(q.get(k)); return (!Number.isNaN(v) && v>0 && v<10) ? v : null; };
   if(pn('policy')!==null && pn('policy')!==state.policy) state.policy = pn('policy');
   if(q.get('pcrmode')==='vol') state.pcrMode = 'vol';
-  const pv = pn('pcr'), pp = pn('pcrp');
-  if(pv!==null && state.manual.pcr!==pv){ state.manual.pcr = pv; state.manual.pcrPrev = pp; }
+  if(q.get('pewin')==='5y') state.peWindow = '5y';
+  const peSel = $('#peWin'); if(peSel) peSel.value = state.peWindow;
 }
 
-/* ============ 6. 实时刷新（JSONP，本地文件与线上都能用） ============ */
-function jsonp(url, timeout){
-  timeout = timeout || 12000;
-  return new Promise(function(resolve,reject){
-    var name='__cb'+Math.random().toString(36).slice(2);
-    var s=document.createElement('script');
-    var done=false;
-    var clean=function(){ try{delete window[name];}catch(e){} if(s.parentNode) s.remove(); clearTimeout(tid); };
-    window[name]=function(d){ done=true; resolve(d); clean(); };
-    var tid=setTimeout(function(){ if(!done){ done=true; reject(new Error('timeout')); clean(); } }, timeout);
-    s.onerror=function(){ if(!done){ done=true; reject(new Error('load')); clean(); } };
-    s.src=url+(url.indexOf('?')>=0?'&':'?')+'cb='+name;
-    document.head.appendChild(s);
-  });
-}
-function loadScript(src, timeout){
-  timeout = timeout || 12000;
-  return new Promise(function(resolve,reject){
-    var s=document.createElement('script'); s.charset='gbk';
-    var done=false;
-    var tid=setTimeout(function(){ if(!done){ done=true; s.remove(); reject(new Error('timeout')); } }, timeout);
-    s.onload=function(){ if(!done){ done=true; clearTimeout(tid); resolve(); } };
-    s.onerror=function(){ if(!done){ done=true; clearTimeout(tid); s.remove(); reject(new Error('load')); } };
-    s.src=src; document.head.appendChild(s);
-  });
-}
-
+/* ============ 6. 实时刷新 ============ */
+function jsonp(url, timeout){ timeout = timeout || 12000; return new Promise(function(resolve,reject){ var name='__cb'+Math.random().toString(36).slice(2); var s=document.createElement('script'); var done=false; var clean=function(){ try{delete window[name];}catch(e){} if(s.parentNode) s.remove(); clearTimeout(tid); }; window[name]=function(d){ done=true; resolve(d); clean(); }; var tid=setTimeout(function(){ if(!done){ done=true; reject(new Error('timeout')); clean(); } }, timeout); s.onerror=function(){ if(!done){ done=true; reject(new Error('load')); clean(); } }; s.src=url+(url.indexOf('?')>=0?'&':'?')+'cb='+name; document.head.appendChild(s); }); }
+function loadScript(src, timeout){ timeout = timeout || 12000; return new Promise(function(resolve,reject){ var s=document.createElement('script'); s.charset='gbk'; var done=false; var tid=setTimeout(function(){ if(!done){ done=true; s.remove(); reject(new Error('timeout')); } }, timeout); s.onload=function(){ if(!done){ done=true; clearTimeout(tid); resolve(); } }; s.onerror=function(){ if(!done){ done=true; clearTimeout(tid); s.remove(); reject(new Error('load')); } }; s.src=src; document.head.appendChild(s); }); }
 async function refreshLive(){
   const btn=$('#btnRefresh'); btn.disabled=true; btn.textContent='刷新中…';
-  let ok=0;
-  const txMap = {};
-  try{
-    const codes = ['sh000001','sh000300','sh000852','sz399006','sh000688','sh000016','bj899050'];
-    await loadScript('https://qt.gtimg.cn/q='+codes.join(','));
-    codes.forEach(c=>{
-      const arr=(window['v_'+c]||'').split('~');
-      if(arr.length>40 && arr[2]) txMap[arr[2]]={price:+arr[3],pct:+arr[32],amt:+(+arr[37]/1e4).toFixed(1),pe:+arr[39]};
-    });
-    state.snap.indices.forEach(i=>{
-      const x=txMap[i.code]; if(!x||!x.price) return;
-      i.price=x.price; i.pct=x.pct; i.amt=x.amt;
-      if(i.ma20amt) i.liangbi=+(i.amt/i.ma20amt).toFixed(2);
-    });
-    if(Object.keys(txMap).length) ok++;
-    if(txMap['000300'] && txMap['000300'].pe) state.snap.hs300pe = txMap['000300'].pe;
+  let ok=0; const txMap = {};
+  try{ const codes = ['sh000001','sh000300','sh000852','sz399006','sh000688','sh000016','bj899050']; await loadScript('https://qt.gtimg.cn/q='+codes.join(','));
+    codes.forEach(c=>{ const arr=(window['v_'+c]||'').split('~'); if(arr.length>40 && arr[2]) txMap[arr[2]]={price:+arr[3],pct:+arr[32],amt:+(+arr[37]/1e4).toFixed(1),pe:+arr[39]}; });
+    state.snap.indices.forEach(i=>{ const x=txMap[i.code]; if(!x||!x.price) return; i.price=x.price; i.pct=x.pct; i.amt=x.amt; if(i.ma20amt) i.liangbi=+(i.amt/i.ma20amt).toFixed(2); });
+    if(Object.keys(txMap).length) ok++; if(txMap['000300'] && txMap['000300'].pe) state.snap.hs300pe = txMap['000300'].pe;
   }catch(e){}
-  try{
-    await loadScript('https://hq.sinajs.cn/list=nf_IF0', 6000);
-    const seg=(window.hq_str_nf_IF0||'').split(',');
-    if(seg.length>4){
-      const last=parseFloat(seg[3]);
-      const hs=state.snap.indices.find(i=>i.code==='000300');
-      state.snap.if={last,basis:+(last-hs.price).toFixed(2),basisPct:+((last-hs.price)/hs.price*100).toFixed(3),
-        time:new Date().toLocaleTimeString('zh-CN',{hour12:false})};
-      ok++;
-    }
+  try{ await loadScript('https://hq.sinajs.cn/list=nf_IF0', 6000); const seg=(window.hq_str_nf_IF0||'').split(',');
+    if(seg.length>4){ const last=parseFloat(seg[3]); const hs=state.snap.indices.find(i=>i.code==='000300'); state.snap.if={last,basis:+(last-hs.price).toFixed(2),basisPct:+((last-hs.price)/hs.price*100).toFixed(3),time:new Date().toLocaleTimeString('zh-CN',{hour12:false})}; ok++; }
   }catch(e){}
-  try{
-    const bk = await jsonp('https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=1.000012&fields1=f1&fields2=f51,f53&klt=101&fqt=1&lmt=25&end=20500101');
-    const ks = bk.data.klines.map(k=>k.split(','));
-    const cl = ks.map(k=>parseFloat(k[1]));
-    state.snap.bond = {level:cl[cl.length-1], chg20:+((cl[cl.length-1]-cl[cl.length-21])/cl[cl.length-21]*100).toFixed(3)};
-    state.snap.spark.bond = cl.slice(-20); ok++;
-  }catch(e){}
-  try{
-    const ck = await jsonp('https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=133.USDCNH&fields1=f1&fields2=f51,f53&klt=101&fqt=1&lmt=25&end=20500101');
-    const ks = ck.data.klines.map(k=>k.split(','));
-    const cl = ks.map(k=>parseFloat(k[1]));
-    state.snap.usdcnh = {value:cl[cl.length-1], chg20:+((cl[cl.length-1]-cl[cl.length-21])/cl[cl.length-21]*100).toFixed(2)};
-    state.snap.spark.cnh = cl.slice(-20); ok++;
-  }catch(e){}
-
-  if(ok>0){
-    state.snap.ts = new Date().toLocaleString('zh-CN',{hour12:false}).replace(/\//g,'-');
-    render(); toast('行情已刷新（'+ok+' 项）');
-  }else{
-    toast('刷新失败，保留快照数据');
-  }
+  try{ const bk = await jsonp('https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=1.000012&fields1=f1&fields2=f51,f53&klt=101&fqt=1&lmt=25&end=20500101'); const cl = bk.data.klines.map(k=>parseFloat(k.split(',')[1])); state.snap.bond = {level:cl[cl.length-1], chg20:+((cl[cl.length-1]-cl[cl.length-21])/cl[cl.length-21]*100).toFixed(3)}; state.snap.spark.bond = cl.slice(-20); ok++; }catch(e){}
+  try{ const ck = await jsonp('https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=133.USDCNH&fields1=f1&fields2=f51,f53&klt=101&fqt=1&lmt=25&end=20500101'); const cl = ck.data.klines.map(k=>parseFloat(k.split(',')[1])); state.snap.usdcnh = {value:cl[cl.length-1], chg20:+((cl[cl.length-1]-cl[cl.length-21])/cl[cl.length-21]*100).toFixed(2)}; state.snap.spark.cnh = cl.slice(-20); ok++; }catch(e){}
+  if(ok>0){ state.snap.ts = new Date().toLocaleString('zh-CN',{hour12:false}).replace(/\//g,'-'); render(); toast('行情已刷新（'+ok+' 项）'); } else { toast('刷新失败，保留快照数据'); }
   btn.disabled=false; btn.textContent='刷新行情';
 }
-
 async function recalcBreadth(){
-  const btn=$('#btnBreadth'); btn.disabled=true;
-  const old=btn.textContent; btn.textContent='0%';
-  try{
-    const fs='m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23';
-    const urlOf = pn => `https://push2.eastmoney.com/api/qt/clist/get?pn=${pn}&pz=100&po=0&np=1&fltt=2&invt=2&fid=f3&fs=${fs}&fields=f3,f6`;
-    const first = await jsonp(urlOf(1));
-    const total = first.data.total, pages=Math.ceil(total/100);
-    let rows=[].concat(first.data.diff||[]);
-    for(let p=2;p<=pages;p++){
-      let okd=false;
-      for(let t=0;t<4 && !okd;t++){
-        try{
-          const d = await jsonp(urlOf(p));
-          if(d.data&&d.data.diff){ rows=rows.concat(d.data.diff); okd=true; }
-        }catch(e){ await new Promise(r=>setTimeout(r,400)); }
-      }
-      if(p%4===0) btn.textContent=Math.round(p/pages*100)+'%';
-    }
-    const n=v=>typeof v==='number';
-    const up=rows.filter(r=>n(r.f3)&&r.f3>0), dn=rows.filter(r=>n(r.f3)&&r.f3<0), fl=rows.filter(r=>n(r.f3)&&r.f3===0);
-    const ua=up.reduce((s,r)=>s+(n(r.f6)?r.f6:0),0), da=dn.reduce((s,r)=>s+(n(r.f6)?r.f6:0),0);
-    const all=rows.reduce((s,r)=>s+(n(r.f6)?r.f6:0),0);
+  const btn=$('#btnBreadth'); btn.disabled=true; const old=btn.textContent; btn.textContent='0%';
+  try{ const fs='m:0+t:6,m:0+t:80,m:1+t:2,m:1+t:23'; const urlOf = pn => `https://push2.eastmoney.com/api/qt/clist/get?pn=${pn}&pz=100&po=0&np=1&fltt=2&invt=2&fid=f3&fs=${fs}&fields=f3,f6`;
+    const first = await jsonp(urlOf(1)); const total = first.data.total, pages=Math.ceil(total/100); let rows=[].concat(first.data.diff||[]);
+    for(let p=2;p<=pages;p++){ let okd=false; for(let t=0;t<4 && !okd;t++){ try{ const d = await jsonp(urlOf(p)); if(d.data&&d.data.diff){ rows=rows.concat(d.data.diff); okd=true; } }catch(e){ await new Promise(r=>setTimeout(r,400)); } } if(p%4===0) btn.textContent=Math.round(p/pages*100)+'%'; }
+    const n=v=>typeof v==='number'; const up=rows.filter(r=>n(r.f3)&&r.f3>0), dn=rows.filter(r=>n(r.f3)&&r.f3<0), fl=rows.filter(r=>n(r.f3)&&r.f3===0);
+    const ua=up.reduce((s,r)=>s+(n(r.f6)?r.f6:0),0), da=dn.reduce((s,r)=>s+(n(r.f6)?r.f6:0),0); const all=rows.reduce((s,r)=>s+(n(r.f6)?r.f6:0),0);
     const zt=rows.filter(r=>n(r.f3)&&r.f3>=9.8).length, dt=rows.filter(r=>n(r.f3)&&r.f3<=-9.8).length;
-    state.snap.breadth={total:rows.length,up:up.length,down:dn.length,flat:fl.length,
-      upRatio:+(up.length/rows.length).toFixed(4),upAmt:+(ua/1e8).toFixed(1),downAmt:+(da/1e8).toFixed(1),
-      upAmtRatio:+(ua/all).toFixed(4),amtAll:+(all/1e8).toFixed(1),
-      trin:+((up.length/Math.max(dn.length,1))/Math.max(ua/Math.max(da,1),1e-9)).toFixed(3),
-      zt,dt};
-    state.snap.ts=new Date().toLocaleString('zh-CN',{hour12:false}).replace(/\//g,'-');
-    render(); toast('宽度已重算：'+rows.length+' 只');
-  }catch(e){
-    toast('重算失败（接口限流），保留快照');
-  }
+    state.snap.breadth={total:rows.length,up:up.length,down:dn.length,flat:fl.length,upRatio:+(up.length/rows.length).toFixed(4),upAmt:+(ua/1e8).toFixed(1),downAmt:+(da/1e8).toFixed(1),upAmtRatio:+(ua/all).toFixed(4),amtAll:+(all/1e8).toFixed(1),trin:+((up.length/Math.max(dn.length,1))/Math.max(ua/Math.max(da,1),1e-9)).toFixed(3),zt,dt,amtAllSrc:'em'};
+    state.snap.ts=new Date().toLocaleString('zh-CN',{hour12:false}).replace(/\//g,'-'); render(); toast('宽度已重算：'+rows.length+' 只');
+  }catch(e){ toast('重算失败（接口限流），保留快照'); }
   btn.disabled=false; btn.textContent=old;
 }
 
-/* ============ 7. 数据加载（Actions 写入 latest.json，历史在 history/ 下） ============ */
-async function fetchJSON(url){
-  const r = await fetch(url + (url.indexOf('?')>=0?'&':'?') + 't=' + Date.now(), {cache:'no-store'});
-  if(!r.ok) throw new Error('http ' + r.status);
-  return r.json();
-}
-
-function applySnap(d){
+/* ============ 7. 数据加载 ============ */
+async function fetchJSON(url){ const r = await fetch(url + (url.indexOf('?')>=0?'&':'?') + 't=' + Date.now(), {cache:'no-store'}); if(!r.ok) throw new Error('http ' + r.status); return r.json(); }
+function applySnap(d, fallbackEmpty){
   const base = state.snap;
   state.snap = Object.assign({}, base, d);
+  if(fallbackEmpty){
+    /* 远端字段为空（null / 空数组）时回退内嵌快照，避免已接入项整块显示“待录” */
+    const KEEP = ['mktErp','mktErpHist','eqPe','mktCapGdp','stableFund','etfShare','hsi','pcr','omo','cnhHibor','dr007','shibor1y','gc007','bond','usdcnh','hs300pe','pePct','peSamples'];
+    for(const k of KEEP){
+      const v = state.snap[k], b = base[k];
+      const emptyV = (v === null || v === undefined || (Array.isArray(v) && v.length === 0));
+      const hasB   = !(b === null || b === undefined || (Array.isArray(b) && b.length === 0));
+      if(emptyV && hasB) state.snap[k] = b;
+    }
+  }
   if(!d.breadth) state.snap.breadth = base.breadth;
   state.snap.spark = Object.assign({hs300:[],bond:[],cnh:[]}, d.spark||{});
   state.src = d.src || null;
   state.stale = Array.isArray(d.stale) ? d.stale : [];
 }
-
-async function loadIndex(){
-  try{
-    const d = await fetchJSON('./data/index.json');
-    state.dates = Array.isArray(d.dates) ? d.dates : [];
-  }catch(e){ state.dates = []; }
-  buildDateSel();
+async function loadIndex(){ try{ const d = await fetchJSON('./data/index.json'); state.dates = Array.isArray(d.dates) ? d.dates : []; }catch(e){ state.dates = []; } buildDateSel(); }
+/* 稳定资金季序列：读那个单独数据文件；它只被读、不落进任何 history 记录 */
+function loadStableSeries(){ return fetchJSON('./data/stable_fund.json').then(function(d){
+    state.sfSeries = (d && Array.isArray(d.hist)) ? d.hist.slice(0) : [];
+    if(d && d.quarter && typeof d.hit==='number') state.sfSeries.push({quarter:String(d.quarter), hit:d.hit});
+  }).catch(function(){ state.sfSeries = []; }); }
+function buildDateSel(){ const sel = $('#dateSel'); if(!sel) return; const ds = state.dates.slice(0, 800); sel.innerHTML = `<option value="">最新${ds[0] ? (' · ' + ds[0]) : ''}</option>` + ds.map(d=>`<option value="${d}">${d}</option>`).join(''); sel.value = state.viewDate || ''; }
+function setRealtimeEnabled(on){ ['#btnRefresh','#btnBreadth'].forEach(s=>{ const b=$(s); if(!b) return; b.disabled = !on; b.title = on ? '' : '回看历史时不提供实时刷新'; }); }
+async function loadHistoryAndFetch(d){
+  let hist = null, fd = null;
+  try{ hist = await fetchJSON('./data/history/' + d + '.json'); }catch(e){}
+  try{ fd = await fetchJSON('./data/fetch_daily/' + d + '.json'); }catch(e){}
+  if(!hist && !fd) throw new Error('empty');
+  const merged = Object.assign({}, hist || {}, fd || {});
+  const KEEP_HIST = ['ts','tradeDate','indices','breadth','if','usdcnh','bond','hs300pe','gc007','yields','dr007','shibor1y','omo','cnhHibor','eqPe','mktCapGdp','mktErp','mktErpHist','stableFund','etfShare','etfFlow','hsi','pcr','pePct','peSamples','spark','stale','src'];
+  for(const k of KEEP_HIST){
+    if(hist && hist[k] !== undefined && hist[k] !== null) merged[k] = hist[k];
+  }
+  return merged;
 }
-
-function buildDateSel(){
-  const sel = $('#dateSel'); if(!sel) return;
-  const ds = state.dates.slice(0, 800);
-  sel.innerHTML = `<option value="">最新${ds[0] ? (' · ' + ds[0]) : ''}</option>` +
-    ds.map(d=>`<option value="${d}">${d}</option>`).join('');
-  sel.value = state.viewDate || '';
-}
-
-function setRealtimeEnabled(on){
-  ['#btnRefresh','#btnBreadth'].forEach(s=>{
-    const b=$(s); if(!b) return;
-    b.disabled = !on;
-    b.title = on ? '' : '回看历史时不提供实时刷新';
-  });
-}
-
 async function loadData(date){
-  state.viewDate = date || null;
-  state.prevSnap = null;
-  let ok = false;
+  state.viewDate = date || null; state.prevSnap = null; state.phaseHist = []; state.pcrHist = []; let ok = false;
   try{
-    const d = date ? await fetchJSON('./data/history/' + date + '.json')
-                   : await fetchJSON('./data/latest.json');
-    if(!d || !Array.isArray(d.indices) || !d.indices.length) throw new Error('empty');
-    applySnap(d); ok = true;
+    let d = date;
+    if(!d){
+      if(!state.dates || !state.dates.length) await loadIndex();
+      d = state.dates && state.dates[0];
+      if(!d) throw new Error('no dates');
+    }
+    const merged = await loadHistoryAndFetch(d);
+    if(!merged || !Array.isArray(merged.indices) || !merged.indices.length) throw new Error('empty');
+    merged.tradeDate = merged.tradeDate || d;
+    applySnap(merged, !date); ok = true;
     if(date){
       const i = state.dates.indexOf(date);
-      const p = (i >= 0) ? state.dates[i+1] : null;
-      if(p){ try{ state.prevSnap = await fetchJSON('./data/history/' + p + '.json'); }catch(e){} }
+      let p = (i >= 0) ? state.dates[i+1] : null;
+      if(!p){ const dt = new Date(date + 'T00:00:00Z'); dt.setUTCDate(dt.getUTCDate()-1); p = dt.toISOString().slice(0,10); }
+      if(p){ try{ state.prevSnap = await loadHistoryAndFetch(p); }catch(e){} }
+      for(let k=0;k<5;k++){
+        const idx = (i>=0)?i+k:-1;
+        const dd = idx>=0 && state.dates[idx];
+        if(!dd) break;
+        try{
+          const s = dd===date ? state.snap : await loadHistoryAndFetch(dd);
+          const bak = state.snap; state.snap = s;
+          const R = compute(); state.snap = bak;
+          state.phaseHist.push(R.str.bullN);
+        }catch(e){ break; }
+      }
     }
+    /* PCR 3 日趋势：本页按 history 前两个交易日现算（数据侧只存原始 vol/oi） */
+    state.pcrHist = [];
+    try{
+      const i0 = state.dates ? state.dates.indexOf(d) : -1;
+      for(let k=1;k<=2;k++){
+        let ds = (i0>=0 && state.dates[i0+k]) ? state.dates[i0+k] : null;
+        if(!ds){ const t = new Date(d+'T00:00:00Z'); t.setUTCDate(t.getUTCDate()-k); ds = t.toISOString().slice(0,10); }
+        try{ const m = await loadHistoryAndFetch(ds); if(m && m.pcr) state.pcrHist.push(m.pcr); else break; }catch(e){ break; }
+      }
+    }catch(e){ state.pcrHist = []; }
+  /* 顶底模块：读最近 20 个交易日的宽度与指数价，供 ADL/背离页面现算（不写回） */
+  state.adlHist = [];
+  try{
+    const base = state.viewDate || null;
+    let i0 = (base && Array.isArray(state.dates)) ? state.dates.indexOf(base) : -1;
+    if(i0 < 0 && Array.isArray(state.dates)) i0 = 0;
+    for(let k=0; k<20; k++){
+      const ds = (i0 >= 0 && state.dates[i0+k]) ? state.dates[i0+k] : null;
+      if(!ds) break;
+      let m = null;
+      try{ m = (k === 0 && state.snap && state.snap.tradeDate === ds) ? state.snap : await loadHistoryAndFetch(ds); }catch(e){ m = null; }
+      const bb = m && m.breadth, ii = (m && Array.isArray(m.indices)) ? m.indices[1] : null;
+      if(!bb || !ii || typeof ii.price !== 'number') break;
+      state.adlHist.push({d:ds, up:(typeof bb.up === 'number' ? bb.up : null), down:(typeof bb.down === 'number' ? bb.down : null), p:ii.price});
+    }
+  }catch(e){ state.adlHist = []; }
   }catch(e){ ok = false; }
-  render(); markSource(ok); setRealtimeEnabled(!date); buildDateSel();
-  if(date && !ok) toast('该交易日没有数据文件');
-  return ok;
+  render(); markSource(ok); setRealtimeEnabled(!date); buildDateSel(); if(date && !ok) toast('该交易日没有数据文件'); return ok;
 }
-
-function markSource(ok){
-  const el = $('#srcTxt');
-  if(!el) return;
-  el.title = '';
-  if(state.viewDate){
-    el.textContent = '历史 · ' + state.viewDate + (state.src==='backfill' ? ' · 回填' : '');
-    el.style.color = 'var(--amber)';
-    el.title = state.src==='backfill'
-      ? '回填数据：指数、涨跌宽度、国债、利差由历史日线重算；沪深300 PE、期权 PCR、IF 基差、USDCNH 没有免费历史源，对应条目显示待录'
-      : '';
-    return;
-  }
-  el.textContent = ok ? ('Actions · ' + (state.snap.tradeDate || '')) : '内嵌快照';
-  el.style.color = ok ? 'var(--green)' : 'var(--dim2)';
-  const st = state.stale || [];
-  if(ok && st.length){
-    const zh = {breadth:'宽度', usdcnh:'汇率', bond:'国债', if:'期货', yields:'收益率', indices:'指数'};
-    el.textContent += ' · ' + st.map(k=>zh[k]||k).join('/') + '沿用前值';
-  }
-}
-
-function signalOf(snap){
-  const bak = state.snap;
-  state.snap = snap;
-  const R = compute();
-  state.snap = bak;
-  return {env:R.env.txt, str:R.str.txt, vol:R.vol.txt, buy:R.buyReady, sell:R.sellReady};
-}
+function markSource(ok){ const el = $('#srcTxt'); if(!el) return; el.title = ''; if(state.viewDate){ el.textContent = '历史 · ' + state.viewDate + (state.src==='backfill' ? ' · 回填' : ''); el.style.color = 'var(--amber)'; return; } el.textContent = ok ? ('Actions · ' + (state.snap.tradeDate || '')) : '内嵌快照'; el.style.color = ok ? 'var(--green)' : 'var(--dim2)'; const st = state.stale || []; if(ok && st.length){ const zh = {breadth:'宽度', usdcnh:'汇率', bond:'国债', if:'期货', yields:'收益率', indices:'指数', hsi:'恒生指数', etfShare:'宽基ETF份额', stableFund:'稳定资金', eqPe:'估值位置', mktCapGdp:'市值GDP', mktErp:'股债利差', dr007:'DR007', shibor1y:'SHIBOR1Y', omo:'公开市场操作', cnhHibor:'CNH HIBOR'}; el.textContent += ' · ' + st.map(k=>zh[k]||k).join('/') + '沿用前值'; } }
 
 /* ============ 8. 启动 ============ */
 load();
-state.viewDate = null; state.prevSnap = null; state.dates = [];
+state.viewDate = null; state.prevSnap = null; state.dates = []; state.phaseHist = []; state.pcrHist = []; state.sfSeries = [];
 render();
-loadIndex().then(()=>loadData(null));
+loadIndex().then(loadStableSeries).then(()=>loadData(null)).then(buildLogRows);
 $('#dateSel').addEventListener('change', e=>loadData(e.target.value || null));
+$('#peWin').addEventListener('change', e=>{ state.peWindow = e.target.value==='5y'?'5y':'10y'; save(); render(); toast('分位窗口已切换为'+(state.peWindow==='5y'?'近五年':'近十年')); });
 $('#btnRefresh').addEventListener('click', refreshLive);
 $('#btnBreadth').addEventListener('click', recalcBreadth);
-$('#btnReset').addEventListener('click', ()=>{
-  state.manual={pePct:null,spread:null,pcr:null,pcrPrev:null};
-  state.policy=null;
-  try{ localStorage.setItem(LS, JSON.stringify({manual:state.manual, policy:state.policy, log:state.log})); }catch(e){}
-  render(); toast('参数已重置为默认');
-});
-setInterval(()=>{
-  const a=document.activeElement;
-  if(document.visibilityState==='visible' && !(a && a.tagName==='INPUT')) refreshLive();
-}, 60000);
+$('#btnReset').addEventListener('click', ()=>{ state.manual={pePct:null,spread:null}; state.policy=null; state.peWindow='10y'; try{ localStorage.setItem(LS, JSON.stringify({manual:state.manual, policy:state.policy, peWindow:state.peWindow, log:state.log})); }catch(e){} render(); toast('参数已重置为默认'); });
+setInterval(()=>{ const a=document.activeElement; if(document.visibilityState==='visible' && !(a && a.tagName==='INPUT')) refreshLive(); }, 60000);
 </script>
 </body>
 </html>
