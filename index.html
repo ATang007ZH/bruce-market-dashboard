@@ -937,7 +937,7 @@ function renderTape(){
   el.innerHTML = state.snap.indices.map(i=>`
     <div class="tick">
       <div class="n">${i.name}</div>
-      <div class="p ${cls(i.pct)}">${i.price.toFixed(2)}</div>
+      <div class="p ${cls(i.pct)}">${num(i.price)}</div>
       <div class="c ${cls(i.pct)}">${pctTxt(i.pct)}</div>
       <div class="a">${typeof i.amt==='number'?i.amt.toFixed(0)+'亿':'额—'} · 量比 ${i.liangbi!==null&&i.liangbi!==undefined?i.liangbi.toFixed(2):'—'}${i.liangbi5!==null&&i.liangbi5!==undefined?'/'+i.liangbi5.toFixed(2):''}</div>
     </div>`).join('');
@@ -1161,7 +1161,7 @@ function renderTbm(R){
   const bd = document.getElementById('tbmBadge');
   if(bd){ bd.className = 'badge ' + (T.badgeS || 'unk'); bd.textContent = T.txt; }
 }
-function render(){ if(!LB.rdy && (state.dates||[]).length>1){ LB.ensure().then(function(){ LB.sync(); render(); }); } const R = compute(); renderTape(); renderEnv(R); renderStr(R); renderVol(R); renderHero(R); renderTbm(R); bindInputs(); }
+function render(){ try{ if(!LB.rdy && (state.dates||[]).length>1){ LB.ensure().then(function(){ LB.sync(); render(); }); } const R = compute(); renderTape(); renderEnv(R); renderStr(R); renderVol(R); renderHero(R); renderTbm(R); bindInputs(); }catch(e){ console.error("render 中断：", e); } }
 function bindInputs(){
   const q = new URLSearchParams(location.search);
   const pn = k => { const v = parseFloat(q.get(k)); return (!Number.isNaN(v) && v>0 && v<10) ? v : null; };
