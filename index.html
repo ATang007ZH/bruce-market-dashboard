@@ -1230,7 +1230,7 @@ function renderHero(R){
   const lights=[
     {n:'环境层',s:R.env.state,t:R.env.txt,d:`${zt('偏松 '+R.env.loose,'b')} · ${zt('偏紧 '+R.env.tight,'s')} · ${zt('中性 '+(R.env.known-R.env.loose-R.env.tight),'n')}`,
      sm:`${R.env.known}/3 组 · 资金松紧：慢变量·季度到半年，只描述松紧、不作买卖开关。`},
-    {n:'结构层',s:R.str.state,t:R.str.txt,d:`${zt('低位区 '+R.str.bullN,'b')} · ${zt('高位区 '+R.str.bearN,'s')} · ${zt('中性区 '+R.str.midN,'g')}`,
+    {n:'结构层',s:R.str.state,t:R.str.txt,d:`${zt('低位区 '+R.str.bullN,'b')} · ${zt('高位区 '+R.str.bearN,'s')} · ${zt('中性区 '+R.str.midN,'n')}`,
      sm:`覆盖${R.str.validN}/${R.str.totalN} · 六项体检·位置区间（高位区 / 中性区 / 低位区），覆盖率 ${R.str.validN}/${R.str.totalN}：中变量·两到三个月，只描述位置、不预测点位。`},
     {n:'波动层',s:R.vol.state,t:R.vol.txt,d:`${zt('偏多 '+R.vol.upV,'b')} · ${zt('偏空 '+R.vol.dnV,'s')}`,
      sm:`三票 ①广度组·${R.vol.breadthGroup.tag} ②量比×广度·${dw(R.vol.liangbiDir)} ③PCR·${dw(R.vol.pcrDir)}：快变量·几天到两周，须与中期层相位匹配、不生成买卖结论。`}
